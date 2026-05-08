@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Ocelot.Config.Attributes;
 using Ocelot.Modules;
@@ -231,6 +232,25 @@ public class AutomatorConfig : ModuleConfig
     public bool ShouldDoFates
     {
         get => IsPropertyEnabled(nameof(DoFates));
+    }
+
+    [Checkbox]
+    [DependsOn(nameof(DoFates))]
+    public bool PrioritizePotionFates { get; set; } = true;
+
+    public bool ShouldPrioritizePotionFates
+    {
+        get => IsPropertyEnabled(nameof(PrioritizePotionFates));
+    }
+
+    [IntRange(0, 60)]
+    [DependsOn(nameof(PrioritizePotionFates))]
+    [Indent]
+    public int PotionFateLeadTimeMinutes { get; set; } = 5;
+
+    public int EffectivePotionFateLeadTimeMinutes
+    {
+        get => Math.Clamp(PotionFateLeadTimeMinutes, 0, 60);
     }
 
     [Checkbox]

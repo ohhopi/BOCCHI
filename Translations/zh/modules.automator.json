@@ -98,6 +98,14 @@
           "label": "参加FATE",
           "tooltip": "选择运行时是否考虑参加FATE"
         },
+        "prioritize_potion_fates": {
+          "label": "Prioritize Potion Fates",
+          "tooltip": "When a Persistent/Pleading Pots fate is active or about to spawn, prioritize it over other content."
+        },
+        "potion_fate_lead_time_minutes": {
+          "label": "Potion Fate Lead Time (minutes)",
+          "tooltip": "How many minutes before a predicted potion fate spawn to start pre-positioning."
+        },
         "do_rough_waters": {
           "label": "FATE: 涌潮海魔————纳木",
           "tooltip": "选择是否参加FATE “涌潮海魔————纳木”"
@@ -159,7 +167,16 @@
         },
         "activity_state": {
           "label": "运行状态",
-          "none": "等待运行"
+          "none": "等待运行",
+          "prepositioning": "Pre-positioning for Potion Fate"
+        },
+        "potion_status": {
+          "label": "Potion Status",
+          "lock": "Pre-position",
+          "lock_active": "Active",
+          "lock_inactive": "Idle",
+          "target": "Target",
+          "none": "None"
         },
         "lens": {
           "title": null

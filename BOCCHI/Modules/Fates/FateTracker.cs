@@ -6,7 +6,7 @@ using Ocelot.Modules;
 
 namespace BOCCHI.Modules.Fates;
 
-public class FateTracker
+public class FateTracker(IPotionTimerWriter potionTimerWriter)
 {
     public readonly Dictionary<uint, Fate> Fates = [];
 
@@ -17,6 +17,8 @@ public class FateTracker
 
     public void Update(UpdateContext context)
     {
+        potionTimerWriter.Tick();
+
         var currentFates = Svc.Fates.ToDictionary(f => (uint)f.FateId, f => f);
 
         foreach (var (id, data) in currentFates)
@@ -41,5 +43,13 @@ public class FateTracker
         {
             fate.Update(context);
         }
+
+        potionTimerWriter.ObserveActiveFates(Fates.Keys);
+    }
+
+    public void Refresh()
+    {
+        Fates.Clear();
+        potionTimerWriter.Refresh();
     }
 }

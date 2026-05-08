@@ -1,12 +1,16 @@
+using System;
 using System.Linq;
+using System.Numerics;
 using BOCCHI.Chains;
 using BOCCHI.Data;
 using BOCCHI.Enums;
 using BOCCHI.Modules.CriticalEncounters;
 using BOCCHI.Modules.Fates;
 using BOCCHI.Modules.StateManager;
+using BOCCHI.Modules.Teleporter;
 using Dalamud.Plugin.Services;
 using ECommons.DalamudServices;
+using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using Ocelot.Chain;
 using Ocelot.IPC;
@@ -21,6 +25,10 @@ public class Automator
     }
 
     public Activity? Activity { get; private set; } = null;
+
+    public bool IsPotionPrepositionWindowActive { get; private set; } = false;
+
+    public uint? PotionPrepositionTargetFateId { get; private set; } = null;
 
     private int idleTime = 0;
 
@@ -58,7 +66,8 @@ public class Automator
 
             if (states.GetState() == State.InFate)
             {
-                Activity ??= FindFate(module, lifestream, vnav);
+                Activity ??= module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
+                Activity ??= FindFate(module, lifestream, vnav, ignorePotionFates: false);
 
                 if (Activity != null)
                 {
@@ -71,9 +80,49 @@ public class Automator
 
         if (Activity != null && !Activity.IsValid())
         {
-            Plugin.Chain.Abort();
-            vnav.Stop();
-            Activity = null;
+            AbortCurrentActivity(vnav);
+        }
+
+        // Switch to a currently-active pot fate if one appears mid-activity (pot priority)
+        var activePotionFate = module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
+        IsPotionPrepositionWindowActive = false;
+        PotionPrepositionTargetFateId = null;
+
+        if (activePotionFate != null && states.GetState() != State.InCriticalEncounter && (Activity == null || Activity.data.Id != activePotionFate.data.Id))
+        {
+            AbortCurrentActivity(vnav);
+            Activity = activePotionFate;
+            module.Debug($"Prioritized active potion fate: {Activity.GetName()}");
+        }
+
+        // Pre-position for an upcoming pot fate spawn
+        if (activePotionFate == null
+            && states.GetState() != State.InCriticalEncounter
+            && ShouldPrepositionForPotionFate(module, out var targetPotionFate))
+        {
+            IsPotionPrepositionWindowActive = true;
+            PotionPrepositionTargetFateId = targetPotionFate.Id;
+
+            if (Activity != null && !PotionTimerIds.IsPotionFate(Activity.data.Id))
+            {
+                module.Debug($"Entering potion pre-position window for {targetPotionFate.InternalName}");
+                AbortCurrentActivity(vnav);
+            }
+
+            if (IsChainActive)
+            {
+                return;
+            }
+
+            var destination = targetPotionFate.StartPosition ?? Vector3.Zero;
+            if (Player.DistanceTo(destination) > 8f)
+            {
+                idleTime = 0;
+                Plugin.Chain.Submit(() => module.GetModule<TeleporterModule>().teleporter.BuildSmartTravelChain(
+                    vnav, lifestream, destination, targetPotionFate.Aethernet, path: null));
+            }
+
+            return;
         }
 
         if (IsChainActive)
@@ -105,8 +154,9 @@ public class Automator
         }
 
         // Try and get the next activity
+        Activity ??= module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
         Activity ??= module.Config.ShouldDoCriticalEncounters ? FindCriticalEncounter(module, lifestream, vnav) : null;
-        Activity ??= module.Config.ShouldDoFates ? FindFate(module, lifestream, vnav) : null;
+        Activity ??= module.Config.ShouldDoFates ? FindFate(module, lifestream, vnav, ignorePotionFates: module.Config.ShouldPrioritizePotionFates) : null;
         if (Activity != null)
         {
             Svc.Log.Info($"Selected activity: {Activity.GetName()}");
@@ -158,7 +208,7 @@ public class Automator
         return null;
     }
 
-    private static FateActivity? FindFate(AutomatorModule module, Lifestream lifestream, VNavmesh vnav)
+    private static FateActivity? FindPotionFate(AutomatorModule module, Lifestream lifestream, VNavmesh vnav)
     {
         if (!module.TryGetModule<FatesModule>(out var source) || source == null)
         {
@@ -167,7 +217,12 @@ public class Automator
 
         foreach (var fate in source.fates.Values)
         {
-            if (!module.Config.FatesMap[fate.Id])
+            if (!fate.IsPotFate())
+            {
+                continue;
+            }
+
+            if (!module.Config.FatesMap.TryGetValue(fate.Id, out var enabled) || !enabled)
             {
                 continue;
             }
@@ -178,9 +233,81 @@ public class Automator
         return null;
     }
 
+    private static FateActivity? FindFate(AutomatorModule module, Lifestream lifestream, VNavmesh vnav, bool ignorePotionFates)
+    {
+        if (!module.TryGetModule<FatesModule>(out var source) || source == null)
+        {
+            return null;
+        }
+
+        foreach (var fate in source.fates.Values)
+        {
+            if (!module.Config.FatesMap.TryGetValue(fate.Id, out var enabled) || !enabled)
+            {
+                continue;
+            }
+
+            if (ignorePotionFates && fate.IsPotFate())
+            {
+                continue;
+            }
+
+            return new FateActivity(fate.Data, lifestream, vnav, module, fate);
+        }
+
+        return null;
+    }
+
+    private bool ShouldPrepositionForPotionFate(AutomatorModule module, out EventData targetPotionFate)
+    {
+        targetPotionFate = default;
+        if (!module.Config.ShouldPrioritizePotionFates || !module.Config.ShouldDoFates)
+        {
+            return false;
+        }
+
+        if (!module.TryGetModule<FatesModule>(out var fatesModule) || fatesModule == null)
+        {
+            return false;
+        }
+
+        var leadTime = TimeSpan.FromMinutes(module.Config.EffectivePotionFateLeadTimeMinutes);
+        TimeSpan? nearestEta = null;
+
+        foreach (var fateId in PotionTimerIds.All)
+        {
+            if (!module.Config.FatesMap.TryGetValue(fateId, out var enabled) || !enabled)
+            {
+                continue;
+            }
+
+            if (!fatesModule.PotionTimers.TryGetPotionPrediction(fateId, out var eta, out _, out _))
+            {
+                continue;
+            }
+
+            if (nearestEta == null || eta < nearestEta)
+            {
+                nearestEta = eta;
+                targetPotionFate = EventData.Fates[fateId];
+            }
+        }
+
+        return nearestEta != null && nearestEta.Value <= leadTime;
+    }
+
+    private void AbortCurrentActivity(VNavmesh vnav)
+    {
+        Plugin.Chain.Abort();
+        vnav.Stop();
+        Activity = null;
+    }
+
     public void Refresh()
     {
         Activity = null;
         idleTime = 0;
+        IsPotionPrepositionWindowActive = false;
+        PotionPrepositionTargetFateId = null;
     }
 }

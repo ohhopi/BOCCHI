@@ -39,7 +39,28 @@
       "panel": {
         "estimated": "Estimé",
         "none": "Pas d'Aléa actifs.",
-        "title": "Aléas"
+        "title": "Aléas",
+        "potion_timers": {
+          "label": "Minuteurs de potions",
+          "persistent": "Persistent Pots",
+          "pleading": "Pleading Pots",
+          "source": "Source",
+          "unknown": "Inconnu",
+          "source_manual": "Manuel",
+          "source_observed": "Observé",
+          "source_unknown": "Inconnue"
+        },
+        "manual_timer": {
+          "label": "Minuteur manuel de potions",
+          "enabled": "Activé",
+          "input": "Minutes avant le prochain spawn",
+          "apply": "Appliquer",
+          "applied": "Valeur appliquée",
+          "applied_at": "Appliqué à",
+          "never": "jamais",
+          "on": "Actif",
+          "off": "Inactif"
+        }
       }
     }
   }

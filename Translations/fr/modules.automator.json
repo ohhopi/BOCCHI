@@ -145,6 +145,14 @@
           "label": "Prioriser l'ennemi le plus central",
           "tooltip": "Essaye de cibler l'ennemi au centre du groupe."
         },
+        "prioritize_potion_fates": {
+          "label": "Prioriser les Aléas de potions",
+          "tooltip": "Quand un Aléa Persistent/Pleading Pots est actif ou imminent, le prioriser sur le reste."
+        },
+        "potion_fate_lead_time_minutes": {
+          "label": "Anticipation Aléa potions (minutes)",
+          "tooltip": "Combien de minutes avant une apparition prédite commencer à se positionner."
+        },
         "title": "Configuration du mode Illégal",
         "toggle_ai_provider": {
           "label": "Activer/Désactiver le plugin d'IA",
@@ -158,7 +166,16 @@
         },
         "activity_state": {
           "label": "État",
-          "none": "En attente"
+          "none": "En attente",
+          "prepositioning": "Pré-positionnement Aléa potions"
+        },
+        "potion_status": {
+          "label": "État potions",
+          "lock": "Pré-position",
+          "lock_active": "Active",
+          "lock_inactive": "Inactive",
+          "target": "Cible",
+          "none": "Aucune"
         },
         "title": "Mode Illégal",
         "lens": {

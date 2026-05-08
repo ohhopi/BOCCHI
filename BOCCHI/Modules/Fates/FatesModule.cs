@@ -22,7 +22,9 @@ public class FatesModule : Module
         get => true;
     }
 
-    public readonly FateTracker tracker = new();
+    public readonly IPotionTimerReader PotionTimers;
+
+    public readonly FateTracker tracker;
 
     public Dictionary<uint, Fate> fates
     {
@@ -36,6 +38,13 @@ public class FatesModule : Module
     public FatesModule(Plugin plugin, Config config)
         : base(plugin, config)
     {
+        var service = new PotionTimerService(
+            new PotionTimerEngine(),
+            new PotionTimerStore(config),
+            config.FatesConfig,
+            config.AutomatorConfig);
+        PotionTimers = service;
+        tracker = new FateTracker(service);
         alerter = new Alerter(this);
     }
 
@@ -52,7 +61,7 @@ public class FatesModule : Module
 
     public override void OnTerritoryChanged(uint id)
     {
-        fates.Clear();
+        tracker.Refresh();
     }
 
     public override void Dispose()

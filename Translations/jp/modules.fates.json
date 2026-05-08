@@ -39,7 +39,28 @@
       "panel": {
         "title": "F.A.T.E.",
         "none": "アクティブなF.A.T.E.はありません。",
-        "estimated": "推定"
+        "estimated": "推定",
+        "potion_timers": {
+          "label": "Potion Timers",
+          "persistent": "Persistent Pots",
+          "pleading": "Pleading Pots",
+          "source": "Source",
+          "unknown": "Unknown",
+          "source_manual": "Manual",
+          "source_observed": "Observed",
+          "source_unknown": "Unknown"
+        },
+        "manual_timer": {
+          "label": "Manual Potion Timer",
+          "enabled": "Enabled",
+          "input": "Minutes until next spawn",
+          "apply": "Apply",
+          "applied": "Currently applied",
+          "applied_at": "Applied at",
+          "never": "never",
+          "on": "On",
+          "off": "Off"
+        }
       }
     }
   }

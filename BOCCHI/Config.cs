@@ -65,6 +65,9 @@ public class Config : IOcelotConfig
 
     public DataConfig DataConfig { get; set; } = new();
 
+    // Persisted pot timer (no per-instance keying — single global snapshot)
+    public PotionTimerSnapshot? PotionTimers { get; set; } = null;
+
 
     public void Save()
     {

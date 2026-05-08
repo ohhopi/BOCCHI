@@ -98,6 +98,14 @@
           "label": "F.A.T.E.を行う",
           "tooltip": "活動を選択する際にF.A.T.E.を考慮すべきか"
         },
+        "prioritize_potion_fates": {
+          "label": "Prioritize Potion Fates",
+          "tooltip": "When a Persistent/Pleading Pots fate is active or about to spawn, prioritize it over other content."
+        },
+        "potion_fate_lead_time_minutes": {
+          "label": "Potion Fate Lead Time (minutes)",
+          "tooltip": "How many minutes before a predicted potion fate spawn to start pre-positioning."
+        },
         "do_rough_waters": {
           "label": "F.A.T.E.: 波起こしの海魔「ナンム」",
           "tooltip": "'波起こしの海魔「ナンム」' のF.A.T.E.への参加を切り替えます。"
@@ -159,7 +167,16 @@
         },
         "activity_state": {
           "label": "アクティビティ状態",
-          "none": "アクティビティを待機中"
+          "none": "アクティビティを待機中",
+          "prepositioning": "Pre-positioning for Potion Fate"
+        },
+        "potion_status": {
+          "label": "Potion Status",
+          "lock": "Pre-position",
+          "lock_active": "Active",
+          "lock_inactive": "Idle",
+          "target": "Target",
+          "none": "None"
         },
         "lens": {
           "title": "BOCCHI 不正レンズ"

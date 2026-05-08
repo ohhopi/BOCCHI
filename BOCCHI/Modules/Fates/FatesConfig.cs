@@ -1,3 +1,4 @@
+using System;
 using Ocelot.Config.Attributes;
 using Ocelot.Modules;
 
@@ -24,4 +25,25 @@ public class FatesConfig : ModuleConfig
     [Checkbox] public bool AlertCaputMortuum { get; set; } = false;
 
     [Checkbox] public bool AlertOrpiment { get; set; } = false;
+
+    // Manual potion timer (UI lives in FatesPanelManualTimerSection)
+    public bool UseManualPotionTimer { get; set; } = false;
+
+    public int ManualMinutesUntilNextPotionSpawn { get; set; } = 0;
+
+    public int AppliedManualMinutesUntilNextPotionSpawn { get; set; } = 0;
+
+    public int ManualPotionTimerApplyVersion { get; set; } = 0;
+
+    public long ManualPotionTimerAppliedAtUnix { get; set; } = 0;
+
+    public int EffectiveAppliedManualMinutesUntilNextPotionSpawn
+    {
+        get => Math.Clamp(AppliedManualMinutesUntilNextPotionSpawn, 0, 60);
+    }
+
+    public int EffectiveManualMinutesUntilNextPotionSpawn
+    {
+        get => Math.Clamp(ManualMinutesUntilNextPotionSpawn, 0, 60);
+    }
 }
