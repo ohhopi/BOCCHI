@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
+using Dalamud.Game.Text;
+using Dalamud.Game.Text.SeStringHandling;
 using Ocelot.Modules;
 using Ocelot.Windows;
 
@@ -29,7 +31,7 @@ public class TreasureModule(Plugin _plugin, Config config) : Module(_plugin, con
 
     public readonly static Vector4 Unknown = new(0.6f, 0.2f, 0.8f, 1f);
 
-    public readonly TreasureTracker Tracker = new();
+    public readonly TreasureTracker Tracker = new(config);
 
     private TreasureHunt hunter = null!;
 
@@ -53,6 +55,11 @@ public class TreasureModule(Plugin _plugin, Config config) : Module(_plugin, con
         hunter.Update();
     }
 
+    public override void OnChatMessage(XivChatType type, int timestamp, SeString sender, SeString message, bool isHandled)
+    {
+        Tracker.TryParseTreasureSightCounts(message.TextValue);
+    }
+
     public override void Render(RenderContext context)
     {
         radar.Draw(context.ForModule(this));
@@ -68,5 +75,11 @@ public class TreasureModule(Plugin _plugin, Config config) : Module(_plugin, con
         }
 
         return true;
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        Tracker.Dispose();
     }
 }

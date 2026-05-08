@@ -27,8 +27,19 @@ public class TreasureTracker : IDisposable
 
     private DateTime LastParseWideText = DateTime.MinValue;
 
-    public TreasureTracker()
+    private readonly TreasureConfig treasureConfig;
+
+    private readonly Config pluginConfig;
+
+    public TreasureTracker(Config pluginConfig)
     {
+        this.pluginConfig = pluginConfig;
+        treasureConfig = pluginConfig.TreasureConfig;
+
+        CountInitialised = treasureConfig.TreasureSightCountInitialised;
+        BronzeChests = Math.Clamp(treasureConfig.TreasureSightBronzeChests, 0, 30);
+        SilverChests = Math.Clamp(treasureConfig.TreasureSightSilverChests, 0, 8);
+
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
     }
 
@@ -67,19 +78,29 @@ public class TreasureTracker : IDisposable
 
         Treasures = Treasures.OrderBy(t => Player.DistanceTo(t.GetPosition())).ToList();
 
+        var hasCountChanges = false;
         foreach (var treasure in Treasures)
         {
             if (treasure.CheckOpened())
             {
                 if (treasure.GetTreasureType() == TreasureType.Bronze)
                 {
-                    BronzeChests = Math.Max(0, BronzeChests - 1);
+                    var next = Math.Max(0, BronzeChests - 1);
+                    hasCountChanges |= next != BronzeChests;
+                    BronzeChests = next;
                 }
                 else if (treasure.GetTreasureType() == TreasureType.Silver)
                 {
-                    SilverChests = Math.Max(0, SilverChests - 1);
+                    var next = Math.Max(0, SilverChests - 1);
+                    hasCountChanges |= next != SilverChests;
+                    SilverChests = next;
                 }
             }
+        }
+
+        if (hasCountChanges)
+        {
+            PersistCounts();
         }
     }
 
@@ -104,18 +125,72 @@ public class TreasureTracker : IDisposable
 
         LastParseWideText = DateTime.Now;
 
-        var pattern = LogMessageHelper.GetLogMessagePattern(10965);
         var text = addon->GetNodeById(3)->GetAsAtkTextNode()->NodeText.ToString();
-        var match = Regex.Match(text, pattern);
+        TryParseTreasureSightCounts(text);
+    }
 
-        if (!match.Success)
+    public bool TryParseTreasureSightCounts(string text)
+    {
+        if (!ZoneData.IsInOccultCrescent() || string.IsNullOrWhiteSpace(text))
         {
-            return;
+            return false;
         }
 
-        SilverChests = int.Parse(match.Groups[1].Value);
-        BronzeChests = int.Parse(match.Groups[2].Value);
+        var pattern = LogMessageHelper.GetLogMessagePattern(10965);
+        var match = Regex.Match(text, pattern);
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        if (!int.TryParse(match.Groups["silver"].Value, out var silver))
+        {
+            return false;
+        }
+
+        if (!int.TryParse(match.Groups["bronze"].Value, out var bronze))
+        {
+            return false;
+        }
+
+        SetCounts(silver, bronze);
+        return true;
+    }
+
+    private void SetCounts(int silver, int bronze)
+    {
+        SilverChests = Math.Clamp(silver, 0, 8);
+        BronzeChests = Math.Clamp(bronze, 0, 30);
         CountInitialised = true;
+        PersistCounts();
+    }
+
+    private void PersistCounts()
+    {
+        var hasChanges = false;
+
+        if (treasureConfig.TreasureSightCountInitialised != CountInitialised)
+        {
+            treasureConfig.TreasureSightCountInitialised = CountInitialised;
+            hasChanges = true;
+        }
+
+        if (treasureConfig.TreasureSightBronzeChests != BronzeChests)
+        {
+            treasureConfig.TreasureSightBronzeChests = BronzeChests;
+            hasChanges = true;
+        }
+
+        if (treasureConfig.TreasureSightSilverChests != SilverChests)
+        {
+            treasureConfig.TreasureSightSilverChests = SilverChests;
+            hasChanges = true;
+        }
+
+        if (hasChanges)
+        {
+            pluginConfig.Save();
+        }
     }
 
     public void Dispose()

@@ -43,4 +43,10 @@ public class TreasureConfig : ModuleConfig
     [Checkbox] public bool CastTreasureSightUponReturn { get; set; } = false;
 
     [Checkbox] public bool ShowPercentageActiveTreasureCount { get; set; } = false;
+
+    public bool TreasureSightCountInitialised { get; set; } = false;
+
+    public int TreasureSightBronzeChests { get; set; } = 0;
+
+    public int TreasureSightSilverChests { get; set; } = 0;
 }
