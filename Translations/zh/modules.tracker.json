@@ -1,0 +1,76 @@
+{
+  "modules": {
+    "tracker": {
+      "config": {
+        "title": "Tracker Config",
+        "object_stale_seconds": {
+          "label": "Stale object timeout (seconds)",
+          "tooltip": "How many seconds an object must be missing while the player is nearby before it is removed from the active list."
+        }
+      },
+      "window": {
+        "title": "Tracker",
+        "disabled": "Tracker is disabled."
+      },
+      "panel": {
+        "title": "Tracker",
+        "common": {
+          "unknown": "Unknown",
+          "inactive": "Inactive",
+          "ready": "Ready",
+          "starting": "Starting",
+          "location": "Location",
+          "distance": "Distance",
+          "last_seen": "Last seen",
+          "navigate": "Navigate"
+        },
+        "freelancer": {
+          "title": "Freelancer Chest Count",
+          "status": "Status",
+          "bronze": "Bronze",
+          "silver": "Silver",
+          "total": "Total"
+        },
+        "chests": {
+          "title": "Active Chests",
+          "none": "No active chests.",
+          "columns": {
+            "type": "Type"
+          }
+        },
+        "carrots": {
+          "title": "Active Carrots",
+          "none": "No active carrots."
+        },
+        "fates": {
+          "title": "FATEs",
+          "columns": {
+            "fate": "FATE",
+            "state": "State",
+            "progress": "Progress",
+            "eta": "Completion ETA",
+            "until_start": "Until Start",
+            "until_spawn": "Until Spawn",
+            "remaining": "Time Remaining",
+            "popped_lt": "Last Pop",
+            "respawn": "Respawn",
+            "next_pop_lt": "Next Pop"
+          }
+        },
+        "critical_encounters": {
+          "title": "Critical Encounters",
+          "columns": {
+            "ce": "CE",
+            "spawned_by": "Spawned By",
+            "state": "State",
+            "progress": "Progress",
+            "until_start": "Until Start",
+            "until_spawn": "Until Spawn",
+            "popped_lt": "Last Pop",
+            "respawn": "Respawn"
+          }
+        }
+      }
+    }
+  }
+}

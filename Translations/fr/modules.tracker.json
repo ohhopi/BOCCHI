@@ -1,0 +1,76 @@
+{
+  "modules": {
+    "tracker": {
+      "config": {
+        "title": "Configuration du Tracker",
+        "object_stale_seconds": {
+          "label": "Délai d'obsolescence (secondes)",
+          "tooltip": "Délai en secondes avant qu'un objet absent (alors que le joueur est à proximité) soit retiré de la liste active."
+        }
+      },
+      "window": {
+        "title": "Tracker",
+        "disabled": "Le Tracker est désactivé."
+      },
+      "panel": {
+        "title": "Tracker",
+        "common": {
+          "unknown": "Inconnu",
+          "inactive": "Inactif",
+          "ready": "Prêt",
+          "starting": "Démarrage",
+          "location": "Position",
+          "distance": "Distance",
+          "last_seen": "Dernière vue",
+          "navigate": "Naviguer"
+        },
+        "freelancer": {
+          "title": "Compteur de coffres",
+          "status": "Statut",
+          "bronze": "Bronze",
+          "silver": "Argent",
+          "total": "Total"
+        },
+        "chests": {
+          "title": "Coffres actifs",
+          "none": "Aucun coffre actif.",
+          "columns": {
+            "type": "Type"
+          }
+        },
+        "carrots": {
+          "title": "Carottes actives",
+          "none": "Aucune carotte active."
+        },
+        "fates": {
+          "title": "Aléas",
+          "columns": {
+            "fate": "Aléa",
+            "state": "État",
+            "progress": "Progression",
+            "eta": "ETA",
+            "until_start": "Avant départ",
+            "until_spawn": "Avant apparition",
+            "remaining": "Temps restant",
+            "popped_lt": "Dernière pop",
+            "respawn": "Réapparition",
+            "next_pop_lt": "Prochaine pop"
+          }
+        },
+        "critical_encounters": {
+          "title": "Confrontations critiques",
+          "columns": {
+            "ce": "CC",
+            "spawned_by": "Trigger",
+            "state": "État",
+            "progress": "Progression",
+            "until_start": "Avant départ",
+            "until_spawn": "Avant apparition",
+            "popped_lt": "Dernière pop",
+            "respawn": "Réapparition"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BOCCHI.Modules.Debug;
+using BOCCHI.Windows;
 using ECommons;
 using ECommons.DalamudServices;
 using Ocelot;
@@ -24,6 +25,8 @@ Opens Occult Crescent Helper main ui
  - /bocchi : Opens the main ui
  - /bocchi config : opens the config ui
  - /bocchi cfg : opens the config ui
+ - /bocchi tracker : opens the tracker overlay
+ - /bocchi track : alias for tracker
 --------------------------------
 ".Trim();
     }
@@ -43,6 +46,12 @@ Opens Occult Crescent Helper main ui
         if (arguments is "config" or "cfg")
         {
             plugin.Windows.ToggleConfigUI();
+            return;
+        }
+
+        if (arguments is "tracker" or "track")
+        {
+            plugin.Windows.GetWindow<TrackerWindow>()?.Toggle();
             return;
         }
 
