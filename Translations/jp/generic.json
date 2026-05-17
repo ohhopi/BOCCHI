@@ -5,13 +5,13 @@
       "start": "開始",
       "stop": "停止",
       "not_in_zone": "現在クレセントアイルのゾーン外です",
-      "show_in_main_window": "Show in main window"
+      "show_in_main_window": "メインウィンドウに表示"
     },
     "tooltip": {
       "illegal_mode_compatible": "このオプションは不正モードと互換性があり、実行中に使用されます。"
     },
     "panel": {
-      "hide_section": "Hide this section"
+      "hide_section": "このセクションを非表示"
     }
   }
 }

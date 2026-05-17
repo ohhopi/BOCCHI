@@ -36,13 +36,13 @@
           "tooltip": "当掉落黄色半魂晶的FATE出现时播放提示音"
         },
         "show_potion_timers": {
-          "label": "Show potion timers section"
+          "label": "显示药水计时器部分"
         },
         "show_manual_timer": {
-          "label": "Show manual timer section"
+          "label": "显示手动计时器部分"
         },
         "show_fate_list": {
-          "label": "Show fate list section"
+          "label": "显示FATE列表部分"
         }
       },
       "panel": {
@@ -50,25 +50,25 @@
         "none": "当前无活跃的FATE",
         "estimated": "预计",
         "potion_timers": {
-          "label": "Potion Timers",
-          "persistent": "Persistent Pots",
-          "pleading": "Pleading Pots",
-          "source": "Source",
-          "unknown": "Unknown",
-          "source_manual": "Manual",
-          "source_observed": "Observed",
-          "source_unknown": "Unknown"
+          "label": "药水计时器",
+          "persistent": "幸福的魔法罐",
+          "pleading": "瑟瑟发抖的魔法罐",
+          "source": "来源",
+          "unknown": "未知",
+          "source_manual": "手动",
+          "source_observed": "观察",
+          "source_unknown": "未知"
         },
         "manual_timer": {
-          "label": "Manual Potion Timer",
-          "input": "Minutes until next spawn",
-          "apply": "Apply",
-          "applied": "Currently applied",
-          "applied_at": "Applied at",
-          "never": "never",
-          "next_fate": "Next spawn",
-          "next_persistent": "Persistent Pots (north)",
-          "next_pleading": "Pleading Pots (south)"
+          "label": "手动药水计时器",
+          "input": "距下次刷新的分钟数",
+          "apply": "应用",
+          "applied": "当前已应用",
+          "applied_at": "应用于",
+          "never": "从未",
+          "next_fate": "下次刷新",
+          "next_persistent": "幸福的魔法罐（北）",
+          "next_pleading": "瑟瑟发抖的魔法罐（南）"
         }
       }
     }

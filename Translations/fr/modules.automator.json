@@ -154,8 +154,8 @@
           "tooltip": "Combien de minutes avant une apparition prédite commencer à se positionner."
         },
         "skip_return_with_cache_buff": {
-          "label": "Hold position while Cache Me If You Can is active",
-          "tooltip": "After a pot fate, if you got a pot drop (Cache Me If You Can buff is active), don't /return and don't pick up other fates / critical encounters so you stay near the buried treasure cache. Pot fates remain prioritized."
+          "label": "Maintenir la position pendant que Cache Me If You Can est actif",
+          "tooltip": "Après un Aléa de pot, si vous obtenez un drop de pot (buff Cache Me If You Can actif), ne pas utiliser /return et ne pas prendre d'autres Aléas / confrontations critiques afin de rester près du trésor enfoui. Les Aléas de pots restent prioritaires."
         },
         "title": "Configuration du mode Illégal",
         "toggle_ai_provider": {

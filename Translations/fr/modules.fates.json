@@ -36,13 +36,13 @@
         },
         "title": "Configuration des Aléas",
         "show_potion_timers": {
-          "label": "Show potion timers section"
+          "label": "Afficher la section minuteurs de potions"
         },
         "show_manual_timer": {
-          "label": "Show manual timer section"
+          "label": "Afficher la section minuteur manuel"
         },
         "show_fate_list": {
-          "label": "Show fate list section"
+          "label": "Afficher la section liste des Aléas"
         }
       },
       "panel": {

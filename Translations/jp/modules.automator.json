@@ -99,16 +99,16 @@
           "tooltip": "活動を選択する際にF.A.T.E.を考慮すべきか"
         },
         "prioritize_potion_fates": {
-          "label": "Prioritize Potion Fates",
-          "tooltip": "When a Persistent/Pleading Pots fate is active or about to spawn, prioritize it over other content."
+          "label": "ポーションF.A.T.E.を優先",
+          "tooltip": "しあわせ／カチカチのマジックポットF.A.T.E.がアクティブ、または出現直前のときに、他のコンテンツより優先します。"
         },
         "potion_fate_lead_time_minutes": {
-          "label": "Potion Fate Lead Time (minutes)",
-          "tooltip": "How many minutes before a predicted potion fate spawn to start pre-positioning."
+          "label": "ポーションF.A.T.E.のリードタイム（分）",
+          "tooltip": "予測されるポーションF.A.T.E.の出現の何分前から事前配置を開始するか。"
         },
         "skip_return_with_cache_buff": {
-          "label": "Hold position while Cache Me If You Can is active",
-          "tooltip": "After a pot fate, if you got a pot drop (Cache Me If You Can buff is active), don't /return and don't pick up other fates / critical encounters so you stay near the buried treasure cache. Pot fates remain prioritized."
+          "label": "「Cache Me If You Can」発動中は位置を維持",
+          "tooltip": "ポーションF.A.T.E.の後にポーションがドロップした場合（「Cache Me If You Can」バフが有効）、/returnを使用せず、他のF.A.T.E./CEも拾わないことで、埋蔵宝の近くに留まります。ポーションF.A.T.E.は引き続き優先されます。"
         },
         "do_rough_waters": {
           "label": "F.A.T.E.: 波起こしの海魔「ナンム」",
@@ -172,15 +172,15 @@
         "activity_state": {
           "label": "アクティビティ状態",
           "none": "アクティビティを待機中",
-          "prepositioning": "Pre-positioning for Potion Fate"
+          "prepositioning": "ポーションF.A.T.E.のため事前配置中"
         },
         "potion_status": {
-          "label": "Potion Status",
-          "lock": "Pre-position",
-          "lock_active": "Active",
-          "lock_inactive": "Idle",
-          "target": "Target",
-          "none": "None"
+          "label": "ポーション状態",
+          "lock": "事前配置",
+          "lock_active": "アクティブ",
+          "lock_inactive": "待機中",
+          "target": "ターゲット",
+          "none": "なし"
         },
         "lens": {
           "title": "BOCCHI 不正レンズ"
