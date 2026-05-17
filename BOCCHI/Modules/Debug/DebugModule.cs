@@ -1,16 +1,13 @@
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 using BOCCHI.Modules.Debug.Panels;
 using ECommons;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Hooking;
 using Ocelot.Modules;
 using ECommons.DalamudServices;
 using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
-using FFXIVClientStructs.FFXIV.Client.Game.Network;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 
 namespace BOCCHI.Modules.Debug;
@@ -40,12 +37,6 @@ public class DebugModule(Plugin plugin, Config config) : Module(plugin, config)
 
     private uint? lastDumpedTerritory;
 
-    private const string ZoneInitSig = "4C 8B DC 55 56 41 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 41 0F B6 F0";
-
-    private unsafe delegate void HandleZoneInitPacketDelegate(uint entityId, ZoneInitPacket* packet, byte a3);
-
-    private Hook<HandleZoneInitPacketDelegate>? zoneInitHook;
-
     public override bool ShouldInitialize
     {
         get => true;
@@ -57,39 +48,6 @@ public class DebugModule(Plugin plugin, Config config) : Module(plugin, config)
         {
             window.Toggle();
         }
-
-        try
-        {
-            zoneInitHook = Svc.Hook.HookFromSignature<HandleZoneInitPacketDelegate>(ZoneInitSig, HandleZoneInitPacketDetour);
-            zoneInitHook.Enable();
-            Svc.Log.Info("[OCH ZINIT] hook installed");
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Error($"[OCH ZINIT] hook install failed: {ex.Message}");
-        }
-    }
-
-    public override void Dispose()
-    {
-        zoneInitHook?.Dispose();
-        base.Dispose();
-    }
-
-    private unsafe void HandleZoneInitPacketDetour(uint entityId, ZoneInitPacket* packet, byte a3)
-    {
-        try
-        {
-            Svc.Log.Info($"[OCH ZINIT] entityId=0x{entityId:X8} ServerId={packet->ServerId} Territory={packet->TerritoryTypeId} Instance={packet->Instance}");
-            // Svc.Log.Info($"[OCH ZINIT]  TransitionTerritoryFilterKey=0x{packet->TransitionTerritoryFilterKey:X8} ({packet->TransitionTerritoryFilterKey}) PopRangeId={packet->PopRangeId}");
-            // Svc.Log.Info($"[OCH ZINIT]  Weather={packet->WeatherId} Flags={packet->Flags} a3={a3} pos=({packet->PositionX:F1},{packet->PositionY:F1},{packet->PositionZ:F1})");
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Error($"[OCH ZINIT] dump failed: {ex.Message}");
-        }
-
-        zoneInitHook!.Original(entityId, packet, a3);
     }
 
     public void DrawPanels()
