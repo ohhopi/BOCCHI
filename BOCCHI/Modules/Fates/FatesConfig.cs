@@ -10,6 +10,18 @@ public class FatesConfig : ModuleConfig
     [Label("generic.label.enabled")]
     public bool Enabled { get; set; } = true;
 
+    [Checkbox]
+    [Label("modules.fates.config.show_potion_timers.label")]
+    public bool ShowPotionTimersSection { get; set; } = true;
+
+    [Checkbox]
+    [Label("modules.fates.config.show_manual_timer.label")]
+    public bool ShowManualTimerSection { get; set; } = true;
+
+    [Checkbox]
+    [Label("modules.fates.config.show_fate_list.label")]
+    public bool ShowFateListSection { get; set; } = true;
+
     [Checkbox] public bool LogSpawn { get; set; } = false;
 
     [Checkbox] public bool AlertAll { get; set; } = false;
@@ -27,15 +39,13 @@ public class FatesConfig : ModuleConfig
     [Checkbox] public bool AlertOrpiment { get; set; } = false;
 
     // Manual potion timer (UI lives in FatesPanelManualTimerSection)
-    public bool UseManualPotionTimer { get; set; } = false;
-
     public int ManualMinutesUntilNextPotionSpawn { get; set; } = 0;
 
     public int AppliedManualMinutesUntilNextPotionSpawn { get; set; } = 0;
 
-    public int ManualPotionTimerApplyVersion { get; set; } = 0;
-
     public long ManualPotionTimerAppliedAtUnix { get; set; } = 0;
+
+    public uint ManualNextPotionFateId { get; set; } = PotionTimerIds.PersistentPotsFateId;
 
     public int EffectiveAppliedManualMinutesUntilNextPotionSpawn
     {

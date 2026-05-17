@@ -34,7 +34,16 @@
           "label": null,
           "tooltip": null
         },
-        "title": "Configuration des Aléas"
+        "title": "Configuration des Aléas",
+        "show_potion_timers": {
+          "label": "Show potion timers section"
+        },
+        "show_manual_timer": {
+          "label": "Show manual timer section"
+        },
+        "show_fate_list": {
+          "label": "Show fate list section"
+        }
       },
       "panel": {
         "estimated": "Estimé",
@@ -52,14 +61,14 @@
         },
         "manual_timer": {
           "label": "Minuteur manuel de potions",
-          "enabled": "Activé",
           "input": "Minutes avant le prochain spawn",
           "apply": "Appliquer",
           "applied": "Valeur appliquée",
           "applied_at": "Appliqué à",
           "never": "jamais",
-          "on": "Actif",
-          "off": "Inactif"
+          "next_fate": "Prochain spawn",
+          "next_persistent": "Persistent Pots (nord)",
+          "next_pleading": "Pleading Pots (sud)"
         }
       }
     }

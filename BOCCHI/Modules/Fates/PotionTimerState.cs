@@ -10,4 +10,6 @@ public class PotionTimerState
     public Dictionary<uint, PotionTimerSource> Sources { get; } = [];
 
     public long UpdatedAtUnix { get; set; } = 0;
+
+    public string? InstanceKey { get; set; }
 }

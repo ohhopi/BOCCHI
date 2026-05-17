@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BOCCHI.Modules.StateManager;
 using Ocelot.Modules;
 using Ocelot.Windows;
 
@@ -24,6 +25,8 @@ public class FatesModule : Module
 
     public readonly IPotionTimerReader PotionTimers;
 
+    private readonly PotionTimerService potionTimerService;
+
     public readonly FateTracker tracker;
 
     public Dictionary<uint, Fate> fates
@@ -41,11 +44,16 @@ public class FatesModule : Module
         var service = new PotionTimerService(
             new PotionTimerEngine(),
             new PotionTimerStore(config),
-            config.FatesConfig,
-            config.AutomatorConfig);
+            () => plugin.Modules.TryGetModule<StateManagerModule>(out var states) && states != null ? states.GetInstanceKey() : null);
+        potionTimerService = service;
         PotionTimers = service;
         tracker = new FateTracker(service);
         alerter = new Alerter(this);
+    }
+
+    public void ApplyManualPotionTimer(int minutesUntilSpawn, uint nextFateId)
+    {
+        potionTimerService.ApplyManual(minutesUntilSpawn, nextFateId);
     }
 
     public override void Update(UpdateContext context)
@@ -55,8 +63,7 @@ public class FatesModule : Module
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-        return true;
+        return panel.Draw(this);
     }
 
     public override void OnTerritoryChanged(uint id)

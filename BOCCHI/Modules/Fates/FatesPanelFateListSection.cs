@@ -1,9 +1,7 @@
 using System;
-using System.Linq;
 using BOCCHI.Data;
 using BOCCHI.Modules.Teleporter;
 using Dalamud.Bindings.ImGui;
-using Ocelot.Ui;
 
 namespace BOCCHI.Modules.Fates;
 
@@ -25,9 +23,10 @@ public class FatesPanelFateListSection
                 return;
             }
 
+            string label;
             try
             {
-                ImGui.TextUnformatted($"{fate.Name} ({fate.CurrentProgress}%)");
+                label = $"{fate.Name} ({fate.CurrentProgress}%)";
             }
             catch (AccessViolationException)
             {
@@ -37,21 +36,19 @@ public class FatesPanelFateListSection
             var estimate = fate.Progress.EstimateTimeToCompletion();
             if (estimate != null)
             {
-                ImGui.SameLine();
-                ImGui.TextUnformatted($"({module.T("panel.estimated")} {estimate.Value:mm\\:ss})");
+                label += $"  ({module.T("panel.estimated")} {estimate.Value:mm\\:ss})";
             }
 
             if (module.TryGetModule<TeleporterModule>(out var teleporter) && teleporter!.IsReady())
             {
                 teleporter.teleporter.Button(fate.Data.Aethernet, fate.StartPosition, fate.Name, $"fate_{fate.Id}", fate.Data);
+                ImGui.SameLine();
             }
 
-            OcelotUi.Indent(() => EventIconRenderer.Drops(fate.Data, module.PluginConfig.EventDropConfig));
+            ImGui.TextUnformatted(label);
 
-            if (!fate.Equals(module.fates.Values.Last()))
-            {
-                OcelotUi.VSpace();
-            }
+            ImGui.SameLine();
+            EventIconRenderer.Drops(fate.Data, module.PluginConfig.EventDropConfig, EventIconRenderer.CompactIconSize);
         }
     }
 }

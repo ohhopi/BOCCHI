@@ -1,13 +1,24 @@
 using System;
+using BOCCHI.Modules.StateManager;
 
 namespace BOCCHI.Modules.Fates;
 
 public class PotionTimerStore(Config pluginConfig)
 {
-    public void Load(PotionTimerState state)
+    public void Load(PotionTimerState state, string? currentInstanceKey, DateTimeOffset now)
     {
         var snapshot = pluginConfig.PotionTimers;
         if (snapshot == null)
+        {
+            return;
+        }
+
+        if (currentInstanceKey == null || snapshot.InstanceKey == null || snapshot.InstanceKey != currentInstanceKey)
+        {
+            return;
+        }
+
+        if (snapshot.UpdatedAtUnix == 0 || now.ToUnixTimeSeconds() - snapshot.UpdatedAtUnix > StateManagerModule.PersistedStateTtlSeconds)
         {
             return;
         }
@@ -25,10 +36,16 @@ public class PotionTimerStore(Config pluginConfig)
         }
 
         state.UpdatedAtUnix = snapshot.UpdatedAtUnix;
+        state.InstanceKey = snapshot.InstanceKey;
     }
 
     public void Save(PotionTimerState state)
     {
+        if (state.InstanceKey == null)
+        {
+            return;
+        }
+
         pluginConfig.PotionTimers = new PotionTimerSnapshot
         {
             PersistentNextSpawnUnix = state.NextSpawns.TryGetValue(PotionTimerIds.PersistentPotsFateId, out var persistent)
@@ -44,6 +61,7 @@ public class PotionTimerStore(Config pluginConfig)
                 ? pleadingSource
                 : PotionTimerSource.Unknown,
             UpdatedAtUnix = state.UpdatedAtUnix,
+            InstanceKey = state.InstanceKey,
         };
         pluginConfig.Save();
     }

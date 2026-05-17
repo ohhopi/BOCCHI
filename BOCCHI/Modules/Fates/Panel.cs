@@ -10,16 +10,29 @@ public class Panel
 
     private readonly FatesPanelManualTimerSection manualTimer = new();
 
-    public void Draw(FatesModule module)
+    public bool Draw(FatesModule module)
     {
         OcelotUi.Title($"{module.T("panel.title")}:");
         OcelotUi.Indent(() =>
         {
-            fateList.Draw(module);
-            OcelotUi.VSpace();
-            potionTimers.Draw(module);
-            OcelotUi.VSpace();
-            manualTimer.Draw(module);
+            if (module.Config.ShowFateListSection)
+            {
+                fateList.Draw(module);
+                OcelotUi.VSpace();
+            }
+
+            if (module.Config.ShowPotionTimersSection)
+            {
+                potionTimers.Draw(module);
+                OcelotUi.VSpace();
+            }
+
+            if (module.Config.ShowManualTimerSection)
+            {
+                manualTimer.Draw(module);
+            }
         });
+
+        return true;
     }
 }

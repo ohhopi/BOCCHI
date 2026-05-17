@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BOCCHI.Modules.Automator;
 
 namespace BOCCHI.Modules.Fates;
 
-public class PotionTimerService(PotionTimerEngine engine, PotionTimerStore store, FatesConfig fatesConfig, AutomatorConfig automatorConfig) : IPotionTimerReader, IPotionTimerWriter
+public class PotionTimerService(
+    PotionTimerEngine engine,
+    PotionTimerStore store,
+    Func<string?> instanceKeyProvider
+) : IPotionTimerReader, IPotionTimerWriter
 {
     private readonly PotionTimerState state = new();
 
@@ -13,14 +16,9 @@ public class PotionTimerService(PotionTimerEngine engine, PotionTimerStore store
 
     private bool hasLoadedSnapshot = false;
 
-    private bool hasAppliedManualPotionSeed = false;
-
-    private (bool useSeed, int minutesUntilSpawn, int applyVersion)? lastManualPotionSeedConfig = null;
-
     public void Tick()
     {
         EnsureLoaded();
-        ApplyManualPotionSeed();
     }
 
     public void ObserveActiveFates(IEnumerable<uint> activeFateIds)
@@ -49,14 +47,16 @@ public class PotionTimerService(PotionTimerEngine engine, PotionTimerStore store
         }
     }
 
+    public void ApplyManual(int minutesUntilSpawn, uint nextFateId)
+    {
+        EnsureLoaded();
+        engine.ApplyManual(state, minutesUntilSpawn, nextFateId, DateTimeOffset.UtcNow);
+        store.Save(state);
+    }
+
     public void Refresh()
     {
-        hasAppliedManualPotionSeed = false;
-        lastManualPotionSeedConfig = null;
-        lastPotionFateActive.Clear();
-        state.NextSpawns.Clear();
-        state.Sources.Clear();
-        state.UpdatedAtUnix = 0;
+        ResetState();
         hasLoadedSnapshot = false;
     }
 
@@ -86,36 +86,25 @@ public class PotionTimerService(PotionTimerEngine engine, PotionTimerStore store
 
     private void EnsureLoaded()
     {
-        if (hasLoadedSnapshot)
+        var currentKey = instanceKeyProvider();
+
+        if (hasLoadedSnapshot && state.InstanceKey == currentKey)
         {
             return;
         }
 
-        store.Load(state);
+        ResetState();
+        state.InstanceKey = currentKey;
+        store.Load(state, currentKey, DateTimeOffset.UtcNow);
         hasLoadedSnapshot = true;
     }
 
-    private void ApplyManualPotionSeed()
+    private void ResetState()
     {
-        if (!fatesConfig.UseManualPotionTimer || !automatorConfig.ShouldPrioritizePotionFates)
-        {
-            return;
-        }
-
-        var config = (
-            useSeed: true,
-            minutesUntilSpawn: fatesConfig.EffectiveAppliedManualMinutesUntilNextPotionSpawn,
-            applyVersion: fatesConfig.ManualPotionTimerApplyVersion
-        );
-
-        if (hasAppliedManualPotionSeed && lastManualPotionSeedConfig == config)
-        {
-            return;
-        }
-
-        engine.ApplyManual(state, config.minutesUntilSpawn, DateTimeOffset.UtcNow);
-        hasAppliedManualPotionSeed = true;
-        lastManualPotionSeedConfig = config;
-        store.Save(state);
+        lastPotionFateActive.Clear();
+        state.NextSpawns.Clear();
+        state.Sources.Clear();
+        state.UpdatedAtUnix = 0;
+        state.InstanceKey = null;
     }
 }

@@ -30,13 +30,18 @@ public class PotionTimerEngine
         return state.NextSpawns.TryGetValue(fateId, out spawnAt);
     }
 
-    public void ApplyManual(PotionTimerState state, int minutesUntilSpawn, DateTimeOffset now)
+    public void ApplyManual(PotionTimerState state, int minutesUntilSpawn, uint nextFateId, DateTimeOffset now)
     {
-        var spawnAt = now.AddMinutes(minutesUntilSpawn);
-        state.NextSpawns[PotionTimerIds.PersistentPotsFateId] = spawnAt;
-        state.NextSpawns[PotionTimerIds.PleadingPotsFateId] = spawnAt;
-        state.Sources[PotionTimerIds.PersistentPotsFateId] = PotionTimerSource.Manual;
-        state.Sources[PotionTimerIds.PleadingPotsFateId] = PotionTimerSource.Manual;
+        if (!PotionTimerIds.IsPotionFate(nextFateId))
+        {
+            nextFateId = PotionTimerIds.PersistentPotsFateId;
+        }
+
+        var otherFateId = PotionTimerIds.GetOtherPotionFateId(nextFateId);
+        state.NextSpawns[nextFateId] = now.AddMinutes(minutesUntilSpawn);
+        state.NextSpawns[otherFateId] = now.AddMinutes(minutesUntilSpawn + 30);
+        state.Sources[nextFateId] = PotionTimerSource.Manual;
+        state.Sources[otherFateId] = PotionTimerSource.Manual;
         state.UpdatedAtUnix = now.ToUnixTimeSeconds();
     }
 

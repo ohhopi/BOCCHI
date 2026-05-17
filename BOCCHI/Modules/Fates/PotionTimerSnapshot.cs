@@ -11,4 +11,6 @@ public class PotionTimerSnapshot
     public PotionTimerSource PleadingSource { get; set; } = PotionTimerSource.Unknown;
 
     public long UpdatedAtUnix { get; set; }
+
+    public string? InstanceKey { get; set; }
 }

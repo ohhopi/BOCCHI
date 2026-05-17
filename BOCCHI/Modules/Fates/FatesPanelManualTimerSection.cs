@@ -14,21 +14,29 @@ public class FatesPanelManualTimerSection
         }
 
         var config = module.PluginConfig.FatesConfig;
-        var automatorConfig = module.PluginConfig.AutomatorConfig;
         OcelotUi.Indent(() =>
         {
-            OcelotUi.Title($"{module.T("panel.manual_timer.enabled")}:");
+            OcelotUi.Title($"{module.T("panel.manual_timer.next_fate")}:");
             ImGui.SameLine();
-            var useManualTimer = config.UseManualPotionTimer;
-            if (ImGui.Checkbox("##manual_potion_timer_enabled", ref useManualTimer))
+            var nextIsPersistent = config.ManualNextPotionFateId != PotionTimerIds.PleadingPotsFateId;
+            ImGui.SetNextItemWidth(180f);
+            var nextLabel = nextIsPersistent
+                ? module.T("panel.manual_timer.next_persistent")
+                : module.T("panel.manual_timer.next_pleading");
+            if (ImGui.BeginCombo("##manual_potion_next_fate", nextLabel))
             {
-                config.UseManualPotionTimer = useManualTimer;
-                module.PluginConfig.Save();
-            }
+                if (ImGui.Selectable(module.T("panel.manual_timer.next_persistent"), nextIsPersistent))
+                {
+                    config.ManualNextPotionFateId = PotionTimerIds.PersistentPotsFateId;
+                }
 
-            ImGui.SameLine();
-            var isActiveOverall = config.UseManualPotionTimer && automatorConfig.ShouldPrioritizePotionFates;
-            ImGui.TextUnformatted(isActiveOverall ? module.T("panel.manual_timer.on") : module.T("panel.manual_timer.off"));
+                if (ImGui.Selectable(module.T("panel.manual_timer.next_pleading"), !nextIsPersistent))
+                {
+                    config.ManualNextPotionFateId = PotionTimerIds.PleadingPotsFateId;
+                }
+
+                ImGui.EndCombo();
+            }
 
             OcelotUi.Title($"{module.T("panel.manual_timer.input")}:");
             ImGui.SameLine();
@@ -42,21 +50,12 @@ public class FatesPanelManualTimerSection
             ImGui.SameLine();
             if (ImGui.Button(module.T("panel.manual_timer.apply")))
             {
-                config.AppliedManualMinutesUntilNextPotionSpawn = config.EffectiveManualMinutesUntilNextPotionSpawn;
-                config.ManualPotionTimerApplyVersion++;
+                var minutes = config.EffectiveManualMinutesUntilNextPotionSpawn;
+                config.AppliedManualMinutesUntilNextPotionSpawn = minutes;
                 config.ManualPotionTimerAppliedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 module.PluginConfig.Save();
+                module.ApplyManualPotionTimer(minutes, config.ManualNextPotionFateId);
             }
-
-            OcelotUi.Title($"{module.T("panel.manual_timer.applied")}:");
-            ImGui.SameLine();
-            ImGui.TextUnformatted($"{config.EffectiveAppliedManualMinutesUntilNextPotionSpawn}m");
-
-            OcelotUi.Title($"{module.T("panel.manual_timer.applied_at")}:");
-            ImGui.SameLine();
-            ImGui.TextUnformatted(config.ManualPotionTimerAppliedAtUnix > 0
-                ? DateTimeOffset.FromUnixTimeSeconds(config.ManualPotionTimerAppliedAtUnix).LocalDateTime.ToString("HH:mm:ss")
-                : module.T("panel.manual_timer.never"));
         });
     }
 }

@@ -34,6 +34,15 @@
         "alert_orpiment": {
           "label": "通知黄色半魂晶的FATE",
           "tooltip": "当掉落黄色半魂晶的FATE出现时播放提示音"
+        },
+        "show_potion_timers": {
+          "label": "Show potion timers section"
+        },
+        "show_manual_timer": {
+          "label": "Show manual timer section"
+        },
+        "show_fate_list": {
+          "label": "Show fate list section"
         }
       },
       "panel": {
@@ -52,14 +61,14 @@
         },
         "manual_timer": {
           "label": "Manual Potion Timer",
-          "enabled": "Enabled",
           "input": "Minutes until next spawn",
           "apply": "Apply",
           "applied": "Currently applied",
           "applied_at": "Applied at",
           "never": "never",
-          "on": "On",
-          "off": "Off"
+          "next_fate": "Next spawn",
+          "next_persistent": "Persistent Pots (north)",
+          "next_pleading": "Pleading Pots (south)"
         }
       }
     }
