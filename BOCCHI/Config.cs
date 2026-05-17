@@ -11,6 +11,7 @@ using BOCCHI.Modules.Fates;
 using BOCCHI.Modules.ForkedTower;
 using BOCCHI.Modules.MobFarmer;
 using BOCCHI.Modules.Mount;
+using BOCCHI.Modules.Overlay;
 using BOCCHI.Modules.Pathfinder;
 using BOCCHI.Modules.StateManager;
 using BOCCHI.Modules.Teleporter;
@@ -67,6 +68,8 @@ public class Config : IOcelotConfig
     public DataConfig DataConfig { get; set; } = new();
 
     public TrackerConfig TrackerConfig { get; set; } = new();
+
+    public OverlayConfig OverlayConfig { get; set; } = new();
 
     // Persisted pot timer (no per-instance keying — single global snapshot)
     public PotionTimerSnapshot? PotionTimers { get; set; } = null;

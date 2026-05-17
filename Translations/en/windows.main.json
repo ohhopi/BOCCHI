@@ -7,7 +7,9 @@
         "emergency_stop": "Emergency Stop",
         "toggle_illegal_mode": "Toggle Illegal Mode",
         "toggle_sections": "Show/hide sections",
-        "toggle_tracker": "Toggle tracker window"
+        "toggle_tracker": "Toggle tracker window",
+        "overlay_lock": "Lock overlay cards",
+        "overlay_unlock": "Unlock overlay cards"
       },
       "sections": {
         "title": "Section visibility",

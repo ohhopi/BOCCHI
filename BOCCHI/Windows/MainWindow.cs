@@ -1,6 +1,7 @@
 using System.Numerics;
 using BOCCHI.Data;
 using BOCCHI.Modules.Automator;
+using BOCCHI.Modules.Overlay;
 using BOCCHI.Ui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
@@ -17,6 +18,8 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
     private const string HiddenSectionsPopupId = "##BOCCHI_HiddenSections";
 
     private bool requestOpenHiddenSections;
+
+    private TitleBarButton? overlayLockButton;
 
     public override void PostInitialize()
     {
@@ -57,6 +60,30 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
             ShowTooltip = () => ImGui.SetTooltip(I18N.T("windows.main.buttons.toggle_tracker")),
         });
 
+        overlayLockButton = new TitleBarButton
+        {
+            Click = (m) =>
+            {
+                if (m != ImGuiMouseButton.Left)
+                {
+                    return;
+                }
+
+                if (Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null)
+                {
+                    overlay.ToggleLock();
+                }
+            },
+            Icon = FontAwesomeIcon.Unlock,
+            IconOffset = new Vector2(2, 2),
+            ShowTooltip = () =>
+            {
+                var locked = Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null && overlay.Config.Locked;
+                ImGui.SetTooltip(I18N.T(locked ? "windows.main.buttons.overlay_unlock" : "windows.main.buttons.overlay_lock"));
+            },
+        };
+        TitleBarButtons.Add(overlayLockButton);
+
         TitleBarButtons.Add(new TitleBarButton
         {
             Click = (m) =>
@@ -92,6 +119,8 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
 
     protected override void Render(RenderContext context)
     {
+        SyncOverlayLockIcon();
+
         if (!ZoneData.IsInOccultCrescent())
         {
             ImGui.TextUnformatted(I18N.T("generic.label.not_in_zone"));
@@ -112,6 +141,17 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
         {
             Plugin.Modules.RenderMainUi(context);
         }
+    }
+
+    private void SyncOverlayLockIcon()
+    {
+        if (overlayLockButton == null)
+        {
+            return;
+        }
+
+        var locked = Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null && overlay.Config.Locked;
+        overlayLockButton.Icon = locked ? FontAwesomeIcon.Lock : FontAwesomeIcon.Unlock;
     }
 
     private void DrawSectionsPopup()

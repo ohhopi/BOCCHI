@@ -6,7 +6,9 @@
         "toggle_config": null,
         "toggle_illegal_mode": null,
         "toggle_sections": "Show/hide sections",
-        "toggle_tracker": "Toggle tracker window"
+        "toggle_tracker": "Toggle tracker window",
+        "overlay_lock": "Lock overlay cards",
+        "overlay_unlock": "Unlock overlay cards"
       },
       "title": "BOCCHI",
       "sections": {
