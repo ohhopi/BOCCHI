@@ -18,6 +18,8 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
 {
     private const float ObjectDespawnConfirmDistance = 120f;
 
+    private static readonly TimeSpan SnapshotSaveDebounce = TimeSpan.FromSeconds(5);
+
     private readonly Dictionary<ulong, TrackerActiveObjectEntry> activeChests = [];
 
     private readonly Dictionary<ulong, TrackerActiveObjectEntry> activeCarrots = [];
@@ -43,6 +45,10 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
     private TrackerInstanceSnapshot snapshot = new();
 
     private bool snapshotLoaded = false;
+
+    private bool snapshotDirty = false;
+
+    private DateTimeOffset lastSnapshotSaveAt = DateTimeOffset.MinValue;
 
     public IReadOnlyCollection<TrackerActiveObjectEntry> ActiveChests
     {
@@ -84,6 +90,8 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
         UpdateFateTimers(activeFates.Keys);
 
         UpdateCriticalEncounters();
+
+        FlushSnapshotIfDue();
     }
 
     public void Refresh()
@@ -98,6 +106,7 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
         criticalEncounterProgress.Clear();
         criticalEncounters.Clear();
         snapshotLoaded = false;
+        snapshotDirty = false;
     }
 
     public bool TryGetCriticalEncounterUntilStart(uint criticalEncounterId, out TimeSpan untilStart)
@@ -333,6 +342,28 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
         snapshot.UpdatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         pluginConfig.TrackerSnapshot = snapshot;
         pluginConfig.Save();
+        snapshotDirty = false;
+        lastSnapshotSaveAt = DateTimeOffset.UtcNow;
+    }
+
+    private void MarkSnapshotDirty()
+    {
+        snapshotDirty = true;
+    }
+
+    private void FlushSnapshotIfDue()
+    {
+        if (!snapshotDirty)
+        {
+            return;
+        }
+
+        if (DateTimeOffset.UtcNow - lastSnapshotSaveAt < SnapshotSaveDebounce)
+        {
+            return;
+        }
+
+        SaveSnapshot();
     }
 
     private void UpdateFateTimers(IEnumerable<uint> activeFates)
@@ -395,7 +426,7 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
 
         if (hasChanges)
         {
-            SaveSnapshot();
+            MarkSnapshotDirty();
         }
     }
 
@@ -494,7 +525,7 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
 
         if (hasChanges)
         {
-            SaveSnapshot();
+            MarkSnapshotDirty();
         }
     }
 
