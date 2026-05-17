@@ -241,12 +241,13 @@ public class TrackerPanel
         {
             ImGui.TableNextRow();
 
+            var chestLabel = module.T(chest.Label);
             ImGui.TableNextColumn();
-            DrawNavigateButton(teleporterModule, chest.Position, chest.Label, $"tracker_chest_{chest.ObjectKey}");
+            DrawNavigateButton(teleporterModule, chest.Position, chestLabel, $"tracker_chest_{chest.ObjectKey}");
             ImGui.SameLine();
-            MapFlagButton.Draw(chest.Position, chest.Label, $"tracker_chest_{chest.ObjectKey}");
+            MapFlagButton.Draw(chest.Position, chestLabel, $"tracker_chest_{chest.ObjectKey}");
             ImGui.SameLine();
-            ImGui.TextUnformatted(chest.Label);
+            ImGui.TextUnformatted(chestLabel);
 
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(MapCoord.FormatWorldAsMap(chest.Position, mapId));
@@ -292,10 +293,11 @@ public class TrackerPanel
         {
             ImGui.TableNextRow();
 
+            var carrotLabel = module.T(carrot.Label);
             ImGui.TableNextColumn();
-            DrawNavigateButton(teleporterModule, carrot.Position, "Carrot", $"tracker_carrot_{carrot.ObjectKey}");
+            DrawNavigateButton(teleporterModule, carrot.Position, carrotLabel, $"tracker_carrot_{carrot.ObjectKey}");
             ImGui.SameLine();
-            MapFlagButton.Draw(carrot.Position, "Carrot", $"tracker_carrot_{carrot.ObjectKey}");
+            MapFlagButton.Draw(carrot.Position, carrotLabel, $"tracker_carrot_{carrot.ObjectKey}");
             ImGui.SameLine();
             ImGui.TextUnformatted(MapCoord.FormatWorldAsMap(carrot.Position, mapId));
 

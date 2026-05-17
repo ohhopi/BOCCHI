@@ -76,11 +76,17 @@
           "none": "Aucun coffre actif.",
           "columns": {
             "type": "Type"
+          },
+          "types": {
+            "bronze": "Coffre de bronze",
+            "silver": "Coffre d'argent",
+            "unknown": "Coffre"
           }
         },
         "carrots": {
           "title": "Carottes actives",
-          "none": "Aucune carotte active."
+          "none": "Aucune carotte active.",
+          "label": "Carotte"
         },
         "fate_history": {
           "title": "Fate History",

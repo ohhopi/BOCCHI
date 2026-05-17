@@ -578,7 +578,7 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
         var carrots = Svc.Objects
             .Where(obj => obj is { ObjectKind: ObjectKind.EventObj, BaseId: (uint)OccultObjectType.Carrot, IsDead: false } && obj.IsValid());
 
-        UpdateObjectLog(activeCarrots, carrots, _ => "Carrot");
+        UpdateObjectLog(activeCarrots, carrots, _ => "panel.carrots.label");
     }
 
     private void UpdateObjectLog(Dictionary<ulong, TrackerActiveObjectEntry> target, IEnumerable<IGameObject> objects, Func<IGameObject, string> labelSelector)
@@ -639,8 +639,8 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
         {
             var label = row.SGB.RowId switch
             {
-                1596 => "Bronze Chest",
-                1597 => "Silver Chest",
+                1596 => "panel.chests.types.bronze",
+                1597 => "panel.chests.types.silver",
                 _ => string.Empty,
             };
 
@@ -660,7 +660,7 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
             return label;
         }
 
-        return "Chest";
+        return "panel.chests.types.unknown";
     }
 
     private static ulong GetObjectKey(IGameObject gameObject)

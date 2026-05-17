@@ -76,11 +76,17 @@
           "none": "No active chests.",
           "columns": {
             "type": "Type"
+          },
+          "types": {
+            "bronze": "Bronze Chest",
+            "silver": "Silver Chest",
+            "unknown": "Chest"
           }
         },
         "carrots": {
           "title": "Active Carrots",
-          "none": "No active carrots."
+          "none": "No active carrots.",
+          "label": "Carrot"
         },
         "fate_history": {
           "title": "Fate History",
