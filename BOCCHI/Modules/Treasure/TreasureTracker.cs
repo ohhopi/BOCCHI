@@ -23,9 +23,14 @@ public class TreasureTracker : IDisposable
 
     public int SilverChests { get; private set; } = 0;
 
-    private readonly TimeSpan ParseWideTextCooldown = TimeSpan.FromSeconds(5);
+    private string LastSeenText = string.Empty;
 
-    private DateTime LastParseWideText = DateTime.MinValue;
+    // Cached at construction; null if the current client's LogMessage 10965 doesn't yield
+    // both expected named groups (e.g. unsupported locale or sheet schema drift). When null,
+    // Treasure Sight count seeding is fully disabled — chest open/close tracking still works.
+    private readonly string? CachedPattern;
+
+    public bool IsTreasureSightSupported => CachedPattern != null;
 
     private readonly TreasureConfig treasureConfig;
 
@@ -40,7 +45,30 @@ public class TreasureTracker : IDisposable
         BronzeChests = Math.Clamp(treasureConfig.TreasureSightBronzeChests, 0, 30);
         SilverChests = Math.Clamp(treasureConfig.TreasureSightSilverChests, 0, 8);
 
-        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        var pattern = TryBuildPattern();
+        if (pattern != null)
+        {
+            CachedPattern = pattern;
+            Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        }
+    }
+
+    private static string? TryBuildPattern()
+    {
+        try
+        {
+            var pattern = LogMessageHelper.GetLogMessagePattern(10965, "silver", "bronze");
+            if (pattern.Contains("(?<silver>") && pattern.Contains("(?<bronze>"))
+            {
+                return pattern;
+            }
+        }
+        catch
+        {
+            // fall through
+        }
+
+        return null;
     }
 
     public void Tick(Plugin plugin)
@@ -112,32 +140,41 @@ public class TreasureTracker : IDisposable
         }
 
         var addon = (AtkUnitBase*)args.Addon.Address;
-        if (!addon->IsVisible)
+        if (addon == null || !addon->IsVisible)
         {
             return;
         }
 
-        var timeSinceLast = DateTime.Now - LastParseWideText;
-        if (timeSinceLast < ParseWideTextCooldown)
+        var node = addon->GetNodeById(3);
+        if (node == null)
         {
             return;
         }
 
-        LastParseWideText = DateTime.Now;
+        var textNode = node->GetAsAtkTextNode();
+        if (textNode == null)
+        {
+            return;
+        }
 
-        var text = addon->GetNodeById(3)->GetAsAtkTextNode()->NodeText.ToString();
+        var text = textNode->NodeText.ToString();
+        if (string.IsNullOrEmpty(text) || text == LastSeenText)
+        {
+            return;
+        }
+
+        LastSeenText = text;
         TryParseTreasureSightCounts(text);
     }
 
     public bool TryParseTreasureSightCounts(string text)
     {
-        if (!ZoneData.IsInOccultCrescent() || string.IsNullOrWhiteSpace(text))
+        if (CachedPattern == null || !ZoneData.IsInOccultCrescent() || string.IsNullOrWhiteSpace(text))
         {
             return false;
         }
 
-        var pattern = LogMessageHelper.GetLogMessagePattern(10965);
-        var match = Regex.Match(text, pattern);
+        var match = Regex.Match(text, CachedPattern);
         if (!match.Success)
         {
             return false;
@@ -195,6 +232,9 @@ public class TreasureTracker : IDisposable
 
     public void Dispose()
     {
-        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        if (CachedPattern != null)
+        {
+            Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        }
     }
 }
