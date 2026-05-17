@@ -21,6 +21,8 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
 
     private TitleBarButton? overlayLockButton;
 
+    private OverlayModule? cachedOverlay;
+
     public override void PostInitialize()
     {
         base.PostInitialize();
@@ -69,7 +71,8 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
                     return;
                 }
 
-                if (Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null)
+                var overlay = ResolveOverlayModule();
+                if (overlay != null)
                 {
                     overlay.ToggleLock();
                 }
@@ -78,7 +81,8 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
             IconOffset = new Vector2(2, 2),
             ShowTooltip = () =>
             {
-                var locked = Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null && overlay.Config.Locked;
+                var overlay = ResolveOverlayModule();
+                var locked = overlay != null && overlay.Config.Locked;
                 ImGui.SetTooltip(I18N.T(locked ? "windows.main.buttons.overlay_unlock" : "windows.main.buttons.overlay_lock"));
             },
         };
@@ -150,8 +154,24 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
             return;
         }
 
-        var locked = Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null && overlay.Config.Locked;
+        var overlay = ResolveOverlayModule();
+        var locked = overlay != null && overlay.Config.Locked;
         overlayLockButton.Icon = locked ? FontAwesomeIcon.Lock : FontAwesomeIcon.Unlock;
+    }
+
+    private OverlayModule? ResolveOverlayModule()
+    {
+        if (cachedOverlay != null)
+        {
+            return cachedOverlay;
+        }
+
+        if (Plugin.Modules.TryGetModule<OverlayModule>(out var overlay) && overlay != null)
+        {
+            cachedOverlay = overlay;
+        }
+
+        return cachedOverlay;
     }
 
     private void DrawSectionsPopup()
