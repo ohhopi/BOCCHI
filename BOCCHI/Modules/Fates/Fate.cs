@@ -3,13 +3,27 @@ using System.Numerics;
 using BOCCHI.Data;
 using BOCCHI.Enums;
 using Dalamud.Game.ClientState.Fates;
+using ECommons.DalamudServices;
 using Ocelot.Modules;
+using LuminaFate = Lumina.Excel.Sheets.Fate;
 
 namespace BOCCHI.Modules.Fates;
 
 public class Fate(IFate fate)
 {
     public readonly EventData Data = EventData.Fates[fate.FateId];
+
+    // Resolved once at construction from the Lumina sheet (a freed IFate pointer would
+    // AVE during the SeString scan, and .NET 10 treats that as a CSE that escapes
+    // catch (AccessViolationException)).
+    public readonly string Name = ResolveName(fate);
+
+    private static string ResolveName(IFate fate)
+    {
+        return Svc.Data.GetExcelSheet<LuminaFate>().TryGetRow(fate.FateId, out var row)
+            ? row.Name.ToString()
+            : EventData.Fates[fate.FateId].InternalName;
+    }
 
     public uint Id
     {
@@ -22,21 +36,6 @@ public class Fate(IFate fate)
             catch (AccessViolationException)
             {
                 return 0;
-            }
-        }
-    }
-
-    public string Name
-    {
-        get
-        {
-            try
-            {
-                return fate.Name.ToString();
-            }
-            catch (AccessViolationException)
-            {
-                return "Unknown Fate";
             }
         }
     }
