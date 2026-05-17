@@ -36,14 +36,9 @@ public class NextEncounterCard(Ocelot.OcelotPlugin plugin, IOcelotConfig config)
             .Select(d => new
             {
                 Def = d,
-                Got = tracker.Runtime.TryGetCriticalEncounterNextSpawn(d.Id, out var eta, out _),
-                Eta = (TimeSpan?)null,
-            })
-            .Select(x =>
-            {
-                if (!x.Got) return x;
-                tracker.Runtime.TryGetCriticalEncounterNextSpawn(x.Def.Id, out var eta, out _);
-                return new { x.Def, x.Got, Eta = (TimeSpan?)eta };
+                Eta = tracker.Runtime.TryGetCriticalEncounterNextSpawn(d.Id, out var eta, out _)
+                    ? (TimeSpan?)eta
+                    : null,
             })
             .Where(x => x.Eta.HasValue)
             .OrderBy(x => x.Eta!.Value)
