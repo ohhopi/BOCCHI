@@ -18,7 +18,7 @@ public static class SmartNavigation
 {
     private const float RETURN_BASE_COST = 75f;
 
-    public static NavigationType Decide(Vector3 playerPosition, Vector3 destination, AethernetData closestToDestination)
+    public static NavigationType Decide(Vector3 playerPosition, Vector3 destination, AethernetData closestToDestination, bool excludeReturnOptions = false)
     {
         var closestToPlayer = AethernetData.GetClosestToPlayer();
 
@@ -33,10 +33,14 @@ public static class SmartNavigation
         var costs = new Dictionary<NavigationType, float>
         {
             { NavigationType.Walk, costToWalkToEventDirectly },
-            { NavigationType.ReturnWalk, costToReturnThenWalk },
-            { NavigationType.ReturnTeleportWalk, costToReturnTeleportThenWalk },
             { NavigationType.WalkTeleportWalk, costToWalkToShardThenEvent },
         };
+
+        if (!excludeReturnOptions)
+        {
+            costs[NavigationType.ReturnWalk] = costToReturnThenWalk;
+            costs[NavigationType.ReturnTeleportWalk] = costToReturnTeleportThenWalk;
+        }
 
         Svc.Log.Debug("Closest Aethernet: " + closestToDestination.Aethernet.ToFriendlyString());
         foreach (var (type, cost) in costs)

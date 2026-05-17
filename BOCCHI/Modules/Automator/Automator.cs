@@ -30,6 +30,8 @@ public class Automator
 
     public uint? PotionPrepositionTargetFateId { get; private set; } = null;
 
+    private bool wasPotionPrepositionWindowActive = false;
+
     private int idleTime = 0;
 
     public void PostUpdate(AutomatorModule module, IFramework framework)
@@ -41,72 +43,124 @@ public class Automator
             return;
         }
 
-        var states = module.GetModule<StateManagerModule>();
-        if (Activity == null)
+        // Snapshot last frame's window state. The InFate resume block uses this to avoid re-attaching
+        // a non-pot fate mid-preposition, and the preposition block uses it to abort only on entry.
+        var wasActive = wasPotionPrepositionWindowActive;
+        try
         {
-            if (states.GetState() == State.InCombat)
+            var states = module.GetModule<StateManagerModule>();
+            if (Activity == null)
             {
-                return;
-            }
-
-            if (states.GetState() == State.InCriticalEncounter)
-            {
-                var critical = module.GetModule<CriticalEncountersModule>();
-                var encounter = critical.CriticalEncounters.Values.Last(ev => ev.State != DynamicEventState.Inactive);
-                var data = EventData.CriticalEncounters[encounter.DynamicEventId];
-                Activity = new CriticalEncounter(data, lifestream, vnav, module, critical);
-
-                if (Activity != null)
+                if (states.GetState() == State.InCombat)
                 {
-                    module.Debug($"Resuming running activity: {Activity.GetName()}");
+                    return;
                 }
 
-                return;
-            }
-
-            if (states.GetState() == State.InFate)
-            {
-                Activity ??= module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
-                Activity ??= FindFate(module, lifestream, vnav, ignorePotionFates: false);
-
-                if (Activity != null)
+                if (states.GetState() == State.InCriticalEncounter)
                 {
-                    module.Debug($"Resuming running activity: {Activity.GetName()}");
+                    var critical = module.GetModule<CriticalEncountersModule>();
+
+                    // State.InCriticalEncounter can linger after a CE ends (CurrentEventId clears later than encounter states),
+                    // so all entries may be Inactive here. Resume only when there's a real live encounter to attach to.
+                    DynamicEvent? live = null;
+                    foreach (var ev in critical.CriticalEncounters.Values)
+                    {
+                        if (ev.State != DynamicEventState.Inactive)
+                        {
+                            live = ev;
+                        }
+                    }
+
+                    if (live is { } encounter && EventData.CriticalEncounters.TryGetValue(encounter.DynamicEventId, out var data))
+                    {
+                        Activity = new CriticalEncounter(data, lifestream, vnav, module, critical);
+                        module.Debug($"Resuming running activity: {Activity.GetName()}");
+                    }
+
+                    return;
                 }
 
-                return;
+                if (states.GetState() == State.InFate)
+                {
+                    Activity ??= module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
+
+                    // While the preposition window is active, don't re-attach to a non-pot fate — that
+                    // caused per-frame oscillation with the abort below, flickering the Automator panel
+                    // and tearing down the travel chain each frame.
+                    if (!wasActive)
+                    {
+                        Activity ??= FindFate(module, lifestream, vnav, ignorePotionFates: false);
+                    }
+
+                    if (Activity != null)
+                    {
+                        module.Debug($"Resuming running activity: {Activity.GetName()}");
+                        return;
+                    }
+
+                    if (!wasActive)
+                    {
+                        return;
+                    }
+                    // wasActive && Activity == null: fall through so the preposition block can refresh
+                    // the window state and keep the travel chain moving.
+                }
             }
-        }
 
-        if (Activity != null && !Activity.IsValid())
-        {
-            AbortCurrentActivity(vnav);
-        }
-
-        // Switch to a currently-active pot fate if one appears mid-activity (pot priority)
-        var activePotionFate = module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
-        IsPotionPrepositionWindowActive = false;
-        PotionPrepositionTargetFateId = null;
-
-        if (activePotionFate != null && states.GetState() != State.InCriticalEncounter && (Activity == null || Activity.data.Id != activePotionFate.data.Id))
-        {
-            AbortCurrentActivity(vnav);
-            Activity = activePotionFate;
-            module.Debug($"Prioritized active potion fate: {Activity.GetName()}");
-        }
-
-        // Pre-position for an upcoming pot fate spawn
-        if (activePotionFate == null
-            && states.GetState() != State.InCriticalEncounter
-            && ShouldPrepositionForPotionFate(module, out var targetPotionFate))
-        {
-            IsPotionPrepositionWindowActive = true;
-            PotionPrepositionTargetFateId = targetPotionFate.Id;
-
-            if (Activity != null && !PotionTimerIds.IsPotionFate(Activity.data.Id))
+            if (Activity != null && !Activity.IsValid())
             {
-                module.Debug($"Entering potion pre-position window for {targetPotionFate.InternalName}");
                 AbortCurrentActivity(vnav);
+            }
+
+            // Switch to a currently-active pot fate if one appears mid-activity (pot priority)
+            var activePotionFate = module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
+            IsPotionPrepositionWindowActive = false;
+            PotionPrepositionTargetFateId = null;
+
+            if (activePotionFate != null && states.GetState() != State.InCriticalEncounter && (Activity == null || Activity.data.Id != activePotionFate.data.Id))
+            {
+                AbortCurrentActivity(vnav);
+                Activity = activePotionFate;
+                module.Debug($"Prioritized active potion fate: {Activity.GetName()}");
+            }
+
+            // Pre-position for an upcoming pot fate spawn
+            if (activePotionFate == null
+                && states.GetState() != State.InCriticalEncounter
+                && ShouldPrepositionForPotionFate(module, out var targetPotionFate))
+            {
+                IsPotionPrepositionWindowActive = true;
+                PotionPrepositionTargetFateId = targetPotionFate.Id;
+
+                // Abort only on transition into the window; otherwise the InFate resume re-attach would
+                // get torn down every frame.
+                if (!wasActive && Activity != null && !PotionTimerIds.IsPotionFate(Activity.data.Id))
+                {
+                    module.Debug($"Entering potion pre-position window for {targetPotionFate.InternalName}");
+                    AbortCurrentActivity(vnav);
+                }
+
+                if (IsChainActive)
+                {
+                    return;
+                }
+
+                // Skip resubmit while vnav is still pathing — chain queue may drain on a transient WaitUntilNear blip mid-travel.
+                if (vnav.IsRunning() || vnav.IsPathfinding())
+                {
+                    return;
+                }
+
+                var destination = targetPotionFate.StartPosition ?? Vector3.Zero;
+                // Wider than the chain's 3f arrival distance so small drift doesn't trigger another nav. Matches the camp threshold in ShouldPrepositionForPotionFate.
+                if (Player.DistanceTo(destination) > 50f)
+                {
+                    idleTime = 0;
+                    Plugin.Chain.Submit(() => module.GetModule<TeleporterModule>().teleporter.BuildSmartTravelChain(
+                        vnav, lifestream, destination, targetPotionFate.Aethernet, path: null));
+                }
+
+                return;
             }
 
             if (IsChainActive)
@@ -114,67 +168,66 @@ public class Automator
                 return;
             }
 
-            var destination = targetPotionFate.StartPosition ?? Vector3.Zero;
-            if (Player.DistanceTo(destination) > 8f)
+            if (Activity != null)
+            {
+                if (Activity.state == ActivityState.Done)
+                {
+                    Activity = null;
+                    return;
+                }
+
+                var chain = Activity.GetChain(states);
+                if (chain == null)
+                {
+                    return;
+                }
+
+                Plugin.Chain.Submit(chain);
+                return;
+            }
+
+            if (!module.Config.ShouldDoFates && !module.Config.ShouldDoCriticalEncounters)
+            {
+                return;
+            }
+
+            // Try and get the next activity
+            var holdForCache = module.Config.ShouldSkipReturnWithCacheBuff && Player.Status.Has(PlayerStatus.CacheMeIfYouCan);
+            Activity ??= module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
+            if (!holdForCache)
+            {
+                Activity ??= module.Config.ShouldDoCriticalEncounters ? FindCriticalEncounter(module, lifestream, vnav) : null;
+                Activity ??= module.Config.ShouldDoFates ? FindFate(module, lifestream, vnav, ignorePotionFates: module.Config.ShouldPrioritizePotionFates) : null;
+            }
+
+            if (Activity != null)
+            {
+                Svc.Log.Info($"Selected activity: {Activity.GetName()}");
+                return;
+            }
+
+            var closest = AethernetData.GetClosestToPlayer();
+            if (closest.DistanceToPlayer() <= 4.5f)
+            {
+                return;
+            }
+
+            idleTime += framework.UpdateDelta.Milliseconds;
+            if (idleTime > 3000)
             {
                 idleTime = 0;
-                Plugin.Chain.Submit(() => module.GetModule<TeleporterModule>().teleporter.BuildSmartTravelChain(
-                    vnav, lifestream, destination, targetPotionFate.Aethernet, path: null));
+
+                if (holdForCache)
+                {
+                    return;
+                }
+
+                Plugin.Chain.Submit(ChainHelper.ReturnChain(new ReturnChainConfig { ApproachAetheryte = true }));
             }
-
-            return;
         }
-
-        if (IsChainActive)
+        finally
         {
-            return;
-        }
-
-        if (Activity != null)
-        {
-            if (Activity.state == ActivityState.Done)
-            {
-                Activity = null;
-                return;
-            }
-
-            var chain = Activity.GetChain(states);
-            if (chain == null)
-            {
-                return;
-            }
-
-            Plugin.Chain.Submit(chain);
-            return;
-        }
-
-        if (!module.Config.ShouldDoFates && !module.Config.ShouldDoCriticalEncounters)
-        {
-            return;
-        }
-
-        // Try and get the next activity
-        Activity ??= module.Config.ShouldPrioritizePotionFates ? FindPotionFate(module, lifestream, vnav) : null;
-        Activity ??= module.Config.ShouldDoCriticalEncounters ? FindCriticalEncounter(module, lifestream, vnav) : null;
-        Activity ??= module.Config.ShouldDoFates ? FindFate(module, lifestream, vnav, ignorePotionFates: module.Config.ShouldPrioritizePotionFates) : null;
-        if (Activity != null)
-        {
-            Svc.Log.Info($"Selected activity: {Activity.GetName()}");
-            return;
-        }
-
-        var closest = AethernetData.GetClosestToPlayer();
-        if (closest.DistanceToPlayer() <= 4.5f)
-        {
-            return;
-        }
-
-        idleTime += framework.UpdateDelta.Milliseconds;
-        if (idleTime > 3000)
-        {
-            idleTime = 0;
-
-            Plugin.Chain.Submit(ChainHelper.ReturnChain(new ReturnChainConfig { ApproachAetheryte = true }));
+            wasPotionPrepositionWindowActive = IsPotionPrepositionWindowActive;
         }
     }
 
@@ -293,7 +346,25 @@ public class Automator
             }
         }
 
-        return nearestEta != null && nearestEta.Value <= leadTime;
+        if (nearestEta != null && nearestEta.Value <= leadTime)
+        {
+            return true;
+        }
+
+        // Small buffer for "arrived a minute early": if the player is already at the next-upcoming pot fate's
+        // spot and its ETA is just past the lead window, hold instead of walking away to walk right back.
+        // Bounded so a just-completed fate (ETA rolled to +60m) can't anchor us here — its sibling becomes
+        // targetPotionFate via the nearest-ETA scan above, and we won't be within 50f of that sibling's spot.
+        var proximityHoldCeiling = leadTime + TimeSpan.FromMinutes(2);
+        if (nearestEta != null
+            && nearestEta.Value <= proximityHoldCeiling
+            && targetPotionFate.StartPosition is { } targetPos
+            && Player.DistanceTo(targetPos) <= 50f)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private void AbortCurrentActivity(VNavmesh vnav)
@@ -309,5 +380,6 @@ public class Automator
         idleTime = 0;
         IsPotionPrepositionWindowActive = false;
         PotionPrepositionTargetFateId = null;
+        wasPotionPrepositionWindowActive = false;
     }
 }

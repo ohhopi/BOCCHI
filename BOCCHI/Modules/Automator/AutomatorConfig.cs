@@ -254,6 +254,14 @@ public class AutomatorConfig : ModuleConfig
     }
 
     [Checkbox]
+    public bool SkipReturnWithCacheBuff { get; set; } = true;
+
+    public bool ShouldSkipReturnWithCacheBuff
+    {
+        get => IsPropertyEnabled(nameof(SkipReturnWithCacheBuff));
+    }
+
+    [Checkbox]
     [Indent]
     [DependsOn(nameof(DoFates))]
 

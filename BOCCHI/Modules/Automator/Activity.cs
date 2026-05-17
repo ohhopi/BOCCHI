@@ -83,7 +83,8 @@ public abstract class Activity
             var activityShard = GetAethernetData();
 
             var isFate = data.Type == EventType.Fate;
-            var navType = SmartNavigation.Decide(Player.Position, GetPosition(), activityShard);
+            var skipReturn = module.Config.ShouldSkipReturnWithCacheBuff && Player.Status.Has(PlayerStatus.CacheMeIfYouCan);
+            var navType = SmartNavigation.Decide(Player.Position, GetPosition(), activityShard, excludeReturnOptions: skipReturn);
 
             module.Debug("Selected navigation type: " + navType);
 
