@@ -14,14 +14,16 @@ public static class LogMessageHelper
         return Svc.Data.GetExcelSheet<LogMessage>().GetRow(id).Text.ToString();
     }
 
-    // Numeric placeholders are mapped positionally to the supplied group names.
-    // Non-numeric macros (If/JaNoun/Sheet/etc.) become `.*?` so the pattern stays
-    // language-agnostic. Pass group names in the order they appear in the message.
+    // Numeric placeholders are mapped by the lnumN parameter index the macro
+    // references, not by stream position — so a translation that reorders the
+    // placeholders for grammar (e.g. "<Num(lnum2)> bronze and <Num(lnum1)> silver")
+    // still binds each group to the correct argument. `numericGroupNames[i]` maps
+    // to `lnum(i+1)`. Macros whose value isn't a parameter ref, or whose index is
+    // out of range, fall back to an unnamed `(\d+)`. Non-numeric macros become `.*?`.
     public static string GetLogMessagePattern(uint id, params string[] numericGroupNames)
     {
         var seString = Svc.Data.GetExcelSheet<LogMessage>().GetRow(id).Text;
         var sb = new StringBuilder();
-        var numericIndex = 0;
 
         foreach (var payload in seString)
         {
@@ -33,15 +35,15 @@ public static class LogMessageHelper
 
             if (IsNumericMacro(payload.MacroCode))
             {
-                if (numericIndex < numericGroupNames.Length)
+                var paramIndex = TryGetParameterIndex(payload);
+                if (paramIndex is { } idx && idx >= 1 && idx <= numericGroupNames.Length)
                 {
-                    sb.Append($"(?<{numericGroupNames[numericIndex]}>\\d+)");
+                    sb.Append($"(?<{numericGroupNames[idx - 1]}>\\d+)");
                 }
                 else
                 {
                     sb.Append(@"(\d+)");
                 }
-                numericIndex++;
             }
             else
             {
@@ -50,6 +52,25 @@ public static class LogMessageHelper
         }
 
         return sb.ToString();
+    }
+
+    // Numeric macros (Num/Digit/Hex/Byte/Float/Ordinal) carry their value as the
+    // first child expression. For a placeholder like `<Num(lnum1)>` that expression
+    // is a parameter reference whose operand is the constant index. Returns null
+    // if the value is a literal or the structure isn't a recognised param ref.
+    private static uint? TryGetParameterIndex(ReadOnlySePayload payload)
+    {
+        foreach (var expr in payload)
+        {
+            if (expr.TryGetParameterExpression(out _, out var operand) && operand.TryGetUInt(out var index))
+            {
+                return index;
+            }
+
+            return null;
+        }
+
+        return null;
     }
 
     private static bool IsNumericMacro(MacroCode code)
