@@ -249,7 +249,7 @@ public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvid
         eta = TimeSpan.Zero;
         nextSpawnAt = default;
 
-        if (!criticalEncounterDefinitionsById.TryGetValue(criticalEncounterId, out var definition) || !TryGetCriticalEncounterLastPop(criticalEncounterId, out var lastPopAt))
+        if (!criticalEncounterDefinitionsById.TryGetValue(criticalEncounterId, out var definition) || definition.RespawnMinutes <= 0 || !TryGetCriticalEncounterLastPop(criticalEncounterId, out var lastPopAt))
         {
             return false;
         }

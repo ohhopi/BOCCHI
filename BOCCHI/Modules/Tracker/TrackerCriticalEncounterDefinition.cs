@@ -23,6 +23,6 @@ public static class TrackerCriticalEncounterDefinitions
         new(35, string.Empty, null, 120),
         new(38, string.Empty, null, 120),
         new(43, string.Empty, null, 120),
-        new(48, string.Empty, null, 5),
+        new(48, string.Empty, null, 0),
     ];
 }
