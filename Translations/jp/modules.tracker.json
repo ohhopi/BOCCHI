@@ -6,6 +6,30 @@
         "object_stale_seconds": {
           "label": "Stale object timeout (seconds)",
           "tooltip": "How many seconds an object must be missing while the player is nearby before it is removed from the active list."
+        },
+        "show_forked_tower_card": {
+          "label": "Show Forked Tower card"
+        },
+        "show_pot_fate_card": {
+          "label": "Show Pot Fate card"
+        },
+        "show_encounter_history": {
+          "label": "Show Encounter History"
+        },
+        "show_fate_history": {
+          "label": "Show Fate History"
+        },
+        "show_freelancer_counts": {
+          "label": "Show Freelancer chest counts"
+        },
+        "show_active_chests": {
+          "label": "Show Active Chests"
+        },
+        "show_active_carrots": {
+          "label": "Show Active Carrots"
+        },
+        "show_spawn_prediction_column": {
+          "label": "Show Spawn Prediction column"
         }
       },
       "window": {
@@ -19,10 +43,26 @@
           "inactive": "Inactive",
           "ready": "Ready",
           "starting": "Starting",
+          "alive": "Alive",
           "location": "Location",
           "distance": "Distance",
           "last_seen": "Last seen",
           "navigate": "Navigate"
+        },
+        "forked_tower": {
+          "title": "The Forked Tower: Blood",
+          "last_seen": "Last seen",
+          "previous_respawns": "Previous respawn times",
+          "none_recorded": "None recorded",
+          "spawn_prediction": "Spawn Prediction",
+          "next_spawn": "Next spawn"
+        },
+        "pot_fate": {
+          "title": "Pot Fate",
+          "fate": "FATE",
+          "persistent_label": "Persistent Pots (north)",
+          "pleading_label": "Pleading Pots (south)",
+          "spawns_in": "Spawns in"
         },
         "freelancer": {
           "title": "Freelancer Chest Count",
@@ -42,32 +82,21 @@
           "title": "Active Carrots",
           "none": "No active carrots."
         },
-        "fates": {
-          "title": "FATEs",
+        "fate_history": {
+          "title": "Fate History",
           "columns": {
-            "fate": "FATE",
-            "state": "State",
-            "progress": "Progress",
-            "eta": "Completion ETA",
-            "until_start": "Until Start",
-            "until_spawn": "Until Spawn",
-            "remaining": "Time Remaining",
-            "popped_lt": "Last Pop",
-            "respawn": "Respawn",
-            "next_pop_lt": "Next Pop"
+            "fate": "Fate",
+            "last_seen": "Last Seen"
           }
         },
-        "critical_encounters": {
-          "title": "Critical Encounters",
+        "encounter_history": {
+          "title": "Encounter History",
           "columns": {
-            "ce": "CE",
-            "spawned_by": "Spawned By",
-            "state": "State",
-            "progress": "Progress",
-            "until_start": "Until Start",
-            "until_spawn": "Until Spawn",
-            "popped_lt": "Last Pop",
-            "respawn": "Respawn"
+            "encounter": "Encounter",
+            "trigger": "Trigger",
+            "pop_timer": "Pop Timer",
+            "last_seen": "Last Seen",
+            "spawn_prediction": "Next Spawn"
           }
         }
       }

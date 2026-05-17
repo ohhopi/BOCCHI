@@ -4,8 +4,10 @@ using System.Linq;
 using System.Numerics;
 using BOCCHI.Data;
 using BOCCHI.Enums;
+using BOCCHI.Modules.Fates;
 using BOCCHI.Modules.Teleporter;
 using BOCCHI.Modules.Treasure;
+using BOCCHI.Ui;
 using Dalamud.Game.ClientState.Fates;
 using Dalamud.Bindings.ImGui;
 using ECommons.DalamudServices;
@@ -17,11 +19,11 @@ namespace BOCCHI.Modules.Tracker;
 
 public class TrackerPanel
 {
-    private static readonly Vector4 InactiveStateColor = new(0.65f, 0.65f, 0.65f, 1f);
-
-    private static readonly Vector4 RegisteringStateColor = new(0.90f, 0.70f, 0.35f, 1f);
-
     private static readonly Vector4 ActiveStateColor = new(0.38f, 0.78f, 0.54f, 1f);
+
+    private const uint ForkedTowerCriticalEncounterId = 48;
+
+    private const float TableOuterBorderWidth = 2f;
 
     public void Draw(TrackerModule module)
     {
@@ -30,23 +32,160 @@ public class TrackerPanel
         {
             OcelotUi.Indent(() =>
             {
-                DrawCriticalEncounters(module);
+                var anyTopRow = module.Config.ShowForkedTowerCard || module.Config.ShowPotFateCard;
+                if (anyTopRow)
+                {
+                    DrawTopRow(module);
+                    OcelotUi.VSpace();
+                }
 
-                OcelotUi.VSpace();
-                DrawFates(module);
+                if (module.Config.ShowEncounterHistory)
+                {
+                    DrawCriticalEncounters(module);
+                    OcelotUi.VSpace();
+                }
 
-                OcelotUi.VSpace();
-                DrawFreelancerCounts(module);
+                if (module.Config.ShowFateHistory)
+                {
+                    DrawFates(module);
+                    OcelotUi.VSpace();
+                }
 
-                OcelotUi.VSpace();
-                DrawActiveChests(module);
+                if (module.Config.ShowFreelancerCounts)
+                {
+                    DrawFreelancerCounts(module);
+                    OcelotUi.VSpace();
+                }
 
-                OcelotUi.VSpace();
-                DrawActiveCarrots(module);
+                if (module.Config.ShowActiveChests)
+                {
+                    DrawActiveChests(module);
+                    OcelotUi.VSpace();
+                }
+
+                if (module.Config.ShowActiveCarrots)
+                {
+                    DrawActiveCarrots(module);
+                }
             });
         }
 
         ImGui.EndChild();
+    }
+
+    private void DrawTopRow(TrackerModule module)
+    {
+        var showTower = module.Config.ShowForkedTowerCard;
+        var showPot = module.Config.ShowPotFateCard;
+        var cols = (showTower ? 1 : 0) + (showPot ? 1 : 0);
+        if (cols == 0)
+        {
+            return;
+        }
+
+        if (!ImGui.BeginTable("TrackerTopRow##OCH", cols, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.BordersInnerV))
+        {
+            return;
+        }
+
+        ImGui.TableNextRow();
+
+        if (showTower)
+        {
+            ImGui.TableNextColumn();
+            DrawForkedTowerCard(module);
+        }
+
+        if (showPot)
+        {
+            ImGui.TableNextColumn();
+            DrawPotFateCard(module);
+        }
+
+        ImGui.EndTable();
+    }
+
+    private void DrawForkedTowerCard(TrackerModule module)
+    {
+        OcelotUi.Title(module.T("panel.forked_tower.title"));
+
+        var lastSeen = module.Runtime.HasSeenCriticalEncounter(ForkedTowerCriticalEncounterId)
+                       && module.Runtime.TryGetCriticalEncounterLastPop(ForkedTowerCriticalEncounterId, out var lastPopAt)
+            ? FormatLocalTime(lastPopAt)
+            : "—";
+        OcelotUi.LabelledValue(module.T("panel.forked_tower.last_seen"), lastSeen);
+
+        OcelotUi.LabelledValue(module.T("panel.forked_tower.previous_respawns"), module.T("panel.forked_tower.none_recorded"));
+
+        if (ImGui.CollapsingHeader($"{module.T("panel.forked_tower.spawn_prediction")}##forked_tower"))
+        {
+            OcelotUi.Indent(() =>
+            {
+                if (module.Runtime.HasSeenCriticalEncounter(ForkedTowerCriticalEncounterId)
+                    && module.Runtime.TryGetCriticalEncounterNextSpawn(ForkedTowerCriticalEncounterId, out var eta, out var nextSpawnAt))
+                {
+                    OcelotUi.LabelledValue(
+                        module.T("panel.forked_tower.next_spawn"),
+                        $"{FormatLocalTime(nextSpawnAt)} ({FormatCountdown(eta, module.T("panel.common.ready"))})"
+                    );
+                }
+                else
+                {
+                    ImGui.TextUnformatted("—");
+                }
+            });
+        }
+    }
+
+    private void DrawPotFateCard(TrackerModule module)
+    {
+        OcelotUi.Title(module.T("panel.pot_fate.title"));
+
+        if (!module.TryGetModule<FatesModule>(out var fatesModule) || fatesModule == null)
+        {
+            ImGui.TextUnformatted("—");
+            return;
+        }
+
+        var hasPersistent = fatesModule.PotionTimers.TryGetPotionPrediction(PotionTimerIds.PersistentPotsFateId, out var persistentEta, out _, out _);
+        var hasPleading = fatesModule.PotionTimers.TryGetPotionPrediction(PotionTimerIds.PleadingPotsFateId, out var pleadingEta, out _, out _);
+
+        uint? selectedFateId = null;
+        var selectedEta = TimeSpan.Zero;
+
+        if (hasPersistent && hasPleading)
+        {
+            if (persistentEta <= pleadingEta)
+            {
+                selectedFateId = PotionTimerIds.PersistentPotsFateId;
+                selectedEta = persistentEta;
+            }
+            else
+            {
+                selectedFateId = PotionTimerIds.PleadingPotsFateId;
+                selectedEta = pleadingEta;
+            }
+        }
+        else if (hasPersistent)
+        {
+            selectedFateId = PotionTimerIds.PersistentPotsFateId;
+            selectedEta = persistentEta;
+        }
+        else if (hasPleading)
+        {
+            selectedFateId = PotionTimerIds.PleadingPotsFateId;
+            selectedEta = pleadingEta;
+        }
+
+        var labelKey = selectedFateId == PotionTimerIds.PleadingPotsFateId
+            ? "panel.pot_fate.pleading_label"
+            : "panel.pot_fate.persistent_label";
+        OcelotUi.LabelledValue(module.T("panel.pot_fate.fate"), module.T(labelKey));
+
+        var spawnText = selectedFateId.HasValue
+            ? FormatCountdown(selectedEta, module.T("panel.common.ready"))
+            : "—";
+        OcelotUi.LabelledValue(module.T("panel.pot_fate.spawns_in"), spawnText);
     }
 
     private void DrawFreelancerCounts(TrackerModule module)
@@ -96,6 +235,7 @@ public class TrackerPanel
         ImGui.TableHeadersRow();
 
         module.TryGetModule<TeleporterModule>(out var teleporterModule);
+        var mapId = Svc.ClientState.MapId;
 
         foreach (var chest in chests)
         {
@@ -104,10 +244,12 @@ public class TrackerPanel
             ImGui.TableNextColumn();
             DrawNavigateButton(teleporterModule, chest.Position, chest.Label, $"tracker_chest_{chest.ObjectKey}");
             ImGui.SameLine();
+            MapFlagButton.Draw(chest.Position, chest.Label, $"tracker_chest_{chest.ObjectKey}");
+            ImGui.SameLine();
             ImGui.TextUnformatted(chest.Label);
 
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted(FormatPosition(chest.Position));
+            ImGui.TextUnformatted(MapCoord.FormatWorldAsMap(chest.Position, mapId));
 
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{DistanceToPlayer(chest.Position):F1}m");
@@ -144,6 +286,7 @@ public class TrackerPanel
         ImGui.TableHeadersRow();
 
         module.TryGetModule<TeleporterModule>(out var teleporterModule);
+        var mapId = Svc.ClientState.MapId;
 
         foreach (var carrot in carrots)
         {
@@ -152,7 +295,9 @@ public class TrackerPanel
             ImGui.TableNextColumn();
             DrawNavigateButton(teleporterModule, carrot.Position, "Carrot", $"tracker_carrot_{carrot.ObjectKey}");
             ImGui.SameLine();
-            ImGui.TextUnformatted(FormatPosition(carrot.Position));
+            MapFlagButton.Draw(carrot.Position, "Carrot", $"tracker_carrot_{carrot.ObjectKey}");
+            ImGui.SameLine();
+            ImGui.TextUnformatted(MapCoord.FormatWorldAsMap(carrot.Position, mapId));
 
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{DistanceToPlayer(carrot.Position):F1}m");
@@ -166,250 +311,220 @@ public class TrackerPanel
 
     private void DrawFates(TrackerModule module)
     {
-        OcelotUi.Title($"{module.T("panel.fates.title")}:");
+        OcelotUi.Title($"{module.T("panel.fate_history.title")}:");
 
         var activeFates = Svc.Fates
             .Where(fate => EventData.Fates.ContainsKey((uint)fate.FateId))
             .ToDictionary(fate => (uint)fate.FateId, fate => fate);
 
-        if (!ImGui.BeginTable(
+        const int columnCount = 2;
+        const float lastSeenWidth = 115f;
+        const float fateMinWidth = 300f;
+        var rows = EventData.Fates.Values.OrderBy(fate => fate.InternalName).ToList();
+
+        var style = ImGui.GetStyle();
+        var perColumnPadding = style.CellPadding.X * 2f;
+        var tableOverhead = perColumnPadding * columnCount + TableOuterBorderWidth;
+        var avail = ImGui.GetContentRegionAvail().X;
+        var fateColumnWidth = Math.Max(fateMinWidth, avail - lastSeenWidth - tableOverhead);
+        var childHeight = ComputeTableChildHeight(rows.Count, style);
+
+        var visible = ImGui.BeginChild("TrackerFatesScroll##OCH", new Vector2(0, childHeight), false, ImGuiWindowFlags.HorizontalScrollbar);
+        if (visible && ImGui.BeginTable(
                 "TrackerFates##OCH",
-                10,
-                ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.Resizable
-            ))
+                columnCount,
+                ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
         {
-            return;
-        }
+            ImGui.TableSetupColumn(module.T("panel.fate_history.columns.fate"), ImGuiTableColumnFlags.WidthFixed, fateColumnWidth);
+            ImGui.TableSetupColumn(module.T("panel.fate_history.columns.last_seen"), ImGuiTableColumnFlags.WidthFixed, lastSeenWidth);
+            ImGui.TableHeadersRow();
 
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.fate"), ImGuiTableColumnFlags.WidthStretch, 1f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.state"), ImGuiTableColumnFlags.WidthFixed, 110f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.progress"), ImGuiTableColumnFlags.WidthFixed, 85f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.eta"), ImGuiTableColumnFlags.WidthFixed, 110f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.until_start"), ImGuiTableColumnFlags.WidthFixed, 110f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.until_spawn"), ImGuiTableColumnFlags.WidthFixed, 110f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.remaining"), ImGuiTableColumnFlags.WidthFixed, 110f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.popped_lt"), ImGuiTableColumnFlags.WidthFixed, 115f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.respawn"), ImGuiTableColumnFlags.WidthFixed, 85f);
-        ImGui.TableSetupColumn(module.T("panel.fates.columns.next_pop_lt"), ImGuiTableColumnFlags.WidthFixed, 115f);
-        ImGui.TableHeadersRow();
+            module.TryGetModule<TeleporterModule>(out var teleporterModule);
 
-        module.TryGetModule<TeleporterModule>(out var teleporterModule);
+            var rowAliveBg = ImGui.GetColorU32(new Vector4(ActiveStateColor.X, ActiveStateColor.Y, ActiveStateColor.Z, 0.30f));
 
-        foreach (var data in EventData.Fates.Values.OrderBy(fate => fate.InternalName))
-        {
-            var isActive = activeFates.TryGetValue(data.Id, out var activeFate);
-            var state = module.T("panel.common.inactive");
-            var progress = "-";
-
-            if (isActive)
+            foreach (var data in rows)
             {
-                try
-                {
-                    state = activeFate!.State.ToString();
-                    progress = $"{activeFate.Progress}%";
-                }
-                catch (AccessViolationException)
-                {
-                    isActive = false;
-                    state = module.T("panel.common.inactive");
-                    progress = "-";
-                }
-            }
+                var isActive = activeFates.TryGetValue(data.Id, out var activeFate);
+                var isRunning = false;
 
-            var completionEta = module.Runtime.TryGetFateCompletionEta(data.Id, out var estimatedCompletion)
-                ? FormatCountdown(estimatedCompletion, module.T("panel.common.ready"))
-                : "-";
-
-            var untilStart = "-";
-            if (isActive)
-            {
-                try
+                if (isActive)
                 {
-                    if (activeFate!.State == FateState.Preparing)
+                    try
                     {
-                        var startsAt = DateTimeOffset.FromUnixTimeSeconds(activeFate.StartTimeEpoch);
-                        untilStart = FormatCountdown(startsAt - DateTimeOffset.UtcNow, module.T("panel.common.ready"));
+                        isRunning = activeFate!.State == FateState.Running;
+                    }
+                    catch (AccessViolationException)
+                    {
+                        isActive = false;
+                        isRunning = false;
                     }
                 }
-                catch (AccessViolationException)
+
+                var lastSeen = isRunning
+                    ? module.T("panel.common.alive")
+                    : module.Runtime.TryGetFateLastPop(data.Id, out var lastPopAt)
+                        ? FormatLocalTime(lastPopAt)
+                        : "-";
+
+                ImGui.TableNextRow();
+
+                if (isRunning)
                 {
-                    untilStart = "-";
+                    ImGui.TableSetBgColor(ImGuiTableBgTarget.RowBg0, rowAliveBg);
                 }
+
+                ImGui.TableNextColumn();
+                DrawNavigateButton(teleporterModule, data.StartPosition ?? Vector3.Zero, data.InternalName, $"tracker_fate_{data.Id}", data.Aethernet, data.PathPositions);
+                if (data.StartPosition.HasValue)
+                {
+                    ImGui.SameLine();
+                    MapFlagButton.Draw(data.StartPosition.Value, data.InternalName, $"tracker_fate_{data.Id}");
+                }
+                ImGui.SameLine();
+                ImGui.TextUnformatted(data.InternalName);
+
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(lastSeen);
             }
 
-            var untilSpawn = "-";
-            var nextSpawn = "-";
-            if (!isActive && module.Runtime.TryGetFateNextSpawn(data.Id, out var timeUntilSpawn, out var nextSpawnAt))
-            {
-                untilSpawn = FormatCountdown(timeUntilSpawn, module.T("panel.common.ready"));
-                nextSpawn = FormatLocalTime(nextSpawnAt);
-            }
-
-            var remaining = "-";
-            if (isActive)
-            {
-                try
-                {
-                    remaining = FormatCountdown(TimeSpan.FromSeconds(activeFate!.TimeRemaining), module.T("panel.common.ready"));
-                }
-                catch (AccessViolationException)
-                {
-                    remaining = "-";
-                }
-            }
-
-            var lastPop = module.Runtime.TryGetFateLastPop(data.Id, out var lastPopAt)
-                ? FormatLocalTime(lastPopAt)
-                : "-";
-
-            var respawn = module.Runtime.TryGetFateRespawn(data.Id, out var respawnTime)
-                ? $"{Math.Round(respawnTime.TotalMinutes)}m"
-                : "-";
-
-            ImGui.TableNextRow();
-
-            ImGui.TableNextColumn();
-            DrawNavigateButton(teleporterModule, data.StartPosition ?? Vector3.Zero, data.InternalName, $"tracker_fate_{data.Id}", data.Aethernet, data.PathPositions);
-            ImGui.SameLine();
-            ImGui.TextUnformatted(data.InternalName);
-
-            ImGui.TableNextColumn();
-            DrawStateText(state, isActive ? GetFateStateColor(activeFate!.State) : InactiveStateColor);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(progress);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(completionEta);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(untilStart);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(untilSpawn);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(remaining);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(lastPop);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(respawn);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(nextSpawn);
+            ImGui.EndTable();
         }
-
-        ImGui.EndTable();
+        ImGui.EndChild();
     }
 
     private void DrawCriticalEncounters(TrackerModule module)
     {
-        OcelotUi.Title($"{module.T("panel.critical_encounters.title")}:");
+        OcelotUi.Title($"{module.T("panel.encounter_history.title")}:");
 
-        if (!ImGui.BeginTable(
+        var showSpawnPrediction = module.Config.ShowSpawnPredictionColumn;
+        var columnCount = showSpawnPrediction ? 5 : 4;
+        const float triggerWidth = 180f;
+        const float popTimerWidth = 200f;
+        const float lastSeenWidth = 115f;
+        const float spawnPredictionWidth = 140f;
+        const float encounterMinWidth = 220f;
+        var rows = TrackerCriticalEncounterDefinitions.All.Where(d => d.Id != ForkedTowerCriticalEncounterId).ToList();
+
+        var style = ImGui.GetStyle();
+        var perColumnPadding = style.CellPadding.X * 2f;
+        var tableOverhead = perColumnPadding * columnCount + TableOuterBorderWidth;
+        var fixedColumns = triggerWidth + popTimerWidth + lastSeenWidth + (showSpawnPrediction ? spawnPredictionWidth : 0f);
+        var avail = ImGui.GetContentRegionAvail().X;
+        var encounterColumnWidth = Math.Max(encounterMinWidth, avail - fixedColumns - tableOverhead);
+        var childHeight = ComputeTableChildHeight(rows.Count, style);
+
+        var visible = ImGui.BeginChild("TrackerCriticalEncountersScroll##OCH", new Vector2(0, childHeight), false, ImGuiWindowFlags.HorizontalScrollbar);
+        if (visible && ImGui.BeginTable(
                 "TrackerCriticalEncounters##OCH",
-                8,
-                ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.Resizable
-            ))
+                columnCount,
+                ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
         {
-            ImGui.TextUnformatted("CE table unavailable.");
-            return;
+            ImGui.TableSetupColumn(module.T("panel.encounter_history.columns.encounter"), ImGuiTableColumnFlags.WidthFixed, encounterColumnWidth);
+            ImGui.TableSetupColumn(module.T("panel.encounter_history.columns.trigger"), ImGuiTableColumnFlags.WidthFixed, triggerWidth);
+            ImGui.TableSetupColumn(module.T("panel.encounter_history.columns.pop_timer"), ImGuiTableColumnFlags.WidthFixed, popTimerWidth);
+            ImGui.TableSetupColumn(module.T("panel.encounter_history.columns.last_seen"), ImGuiTableColumnFlags.WidthFixed, lastSeenWidth);
+            if (showSpawnPrediction)
+            {
+                ImGui.TableSetupColumn(module.T("panel.encounter_history.columns.spawn_prediction"), ImGuiTableColumnFlags.WidthFixed, spawnPredictionWidth);
+            }
+            ImGui.TableHeadersRow();
+
+            module.TryGetModule<TeleporterModule>(out var teleporterModule);
+
+            var rowAliveBg = ImGui.GetColorU32(new Vector4(ActiveStateColor.X, ActiveStateColor.Y, ActiveStateColor.Z, 0.30f));
+
+            foreach (var definition in rows)
+            {
+                var criticalEncounterName = EventData.CriticalEncounters.TryGetValue(definition.Id, out var data)
+                    ? data.InternalName
+                    : definition.Id.ToString();
+
+                var trigger = definition.SpawnedBy;
+                if (!string.IsNullOrWhiteSpace(trigger) && definition.TriggerLevel.HasValue)
+                {
+                    trigger = $"{trigger} ({definition.TriggerLevel.Value})";
+                }
+
+                var isActive = module.Runtime.CriticalEncounters.TryGetValue(definition.Id, out var encounter);
+                var state = isActive ? encounter.State : DynamicEventState.Inactive;
+
+                var popTimer = "-";
+                if (state == DynamicEventState.Battle)
+                {
+                    popTimer = module.T("panel.common.alive");
+                }
+                else if (isActive && state == DynamicEventState.Warmup)
+                {
+                    popTimer = module.T("panel.common.starting");
+                }
+                else if (module.Runtime.TryGetCriticalEncounterUntilStart(definition.Id, out var timeUntilStart))
+                {
+                    popTimer = FormatCountdown(timeUntilStart, module.T("panel.common.ready"));
+                }
+                else if (
+                    module.Runtime.HasSeenCriticalEncounter(definition.Id)
+                    && state == DynamicEventState.Inactive
+                    && module.Runtime.TryGetCriticalEncounterNextSpawn(definition.Id, out var timeUntilSpawn, out _)
+                )
+                {
+                    popTimer = FormatCountdown(timeUntilSpawn, module.T("panel.common.ready"));
+                }
+
+                var lastPop = module.Runtime.HasSeenCriticalEncounter(definition.Id) && module.Runtime.TryGetCriticalEncounterLastPop(definition.Id, out var lastPopAt)
+                    ? FormatLocalTime(lastPopAt)
+                    : "-";
+
+                ImGui.TableNextRow();
+
+                if (state == DynamicEventState.Battle)
+                {
+                    ImGui.TableSetBgColor(ImGuiTableBgTarget.RowBg0, rowAliveBg);
+                }
+
+                ImGui.TableNextColumn();
+                DrawNavigateButton(teleporterModule, data.StartPosition ?? Vector3.Zero, criticalEncounterName, $"tracker_ce_{definition.Id}", data.Aethernet, data.PathPositions);
+                if (data.StartPosition.HasValue)
+                {
+                    ImGui.SameLine();
+                    MapFlagButton.Draw(data.StartPosition.Value, criticalEncounterName, $"tracker_ce_{definition.Id}");
+                }
+                ImGui.SameLine();
+                ImGui.TextUnformatted(criticalEncounterName);
+
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(trigger);
+
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(popTimer);
+
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(lastPop);
+
+                if (showSpawnPrediction)
+                {
+                    ImGui.TableNextColumn();
+                    var prediction = "-";
+                    if (module.Runtime.HasSeenCriticalEncounter(definition.Id)
+                        && module.Runtime.TryGetCriticalEncounterNextSpawn(definition.Id, out _, out var nextSpawnAt))
+                    {
+                        prediction = FormatLocalTime(nextSpawnAt);
+                    }
+                    ImGui.TextUnformatted(prediction);
+                }
+            }
+
+            ImGui.EndTable();
         }
+        ImGui.EndChild();
+    }
 
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.ce"), ImGuiTableColumnFlags.WidthStretch, 1f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.spawned_by"), ImGuiTableColumnFlags.WidthFixed, 180f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.state"), ImGuiTableColumnFlags.WidthFixed, 95f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.progress"), ImGuiTableColumnFlags.WidthFixed, 150f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.until_start"), ImGuiTableColumnFlags.WidthFixed, 110f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.until_spawn"), ImGuiTableColumnFlags.WidthFixed, 200f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.popped_lt"), ImGuiTableColumnFlags.WidthFixed, 115f);
-        ImGui.TableSetupColumn(module.T("panel.critical_encounters.columns.respawn"), ImGuiTableColumnFlags.WidthFixed, 80f);
-        ImGui.TableHeadersRow();
-
-        module.TryGetModule<TeleporterModule>(out var teleporterModule);
-
-        foreach (var definition in TrackerCriticalEncounterDefinitions.All)
-        {
-            var criticalEncounterName = EventData.CriticalEncounters.TryGetValue(definition.Id, out var data)
-                ? data.InternalName
-                : definition.Id.ToString();
-
-            var spawnedBy = definition.SpawnedBy;
-            if (!string.IsNullOrWhiteSpace(spawnedBy) && definition.TriggerLevel.HasValue)
-            {
-                spawnedBy = $"{spawnedBy} ({definition.TriggerLevel.Value})";
-            }
-
-            var isActive = module.Runtime.CriticalEncounters.TryGetValue(definition.Id, out var encounter);
-            var state = isActive ? encounter.State : DynamicEventState.Inactive;
-
-            var progress = "-";
-            if (isActive && state == DynamicEventState.Battle)
-            {
-                progress = $"{encounter.Progress}%";
-            }
-
-            if (module.Runtime.TryGetCriticalEncounterCompletionEta(definition.Id, out var estimatedCompletion))
-            {
-                progress = $"{progress} ({FormatCountdown(estimatedCompletion, module.T("panel.common.ready"))})";
-            }
-
-            var untilStart = "-";
-            if (module.Runtime.TryGetCriticalEncounterUntilStart(definition.Id, out var timeUntilStart))
-            {
-                untilStart = FormatCountdown(timeUntilStart, module.T("panel.common.ready"));
-            }
-            else if (isActive && state == DynamicEventState.Warmup)
-            {
-                untilStart = module.T("panel.common.starting");
-            }
-
-            var untilSpawn = "-";
-            if (
-                module.Runtime.HasSeenCriticalEncounter(definition.Id)
-                && state == DynamicEventState.Inactive
-                && module.Runtime.TryGetCriticalEncounterNextSpawn(definition.Id, out var timeUntilSpawn, out var nextSpawnAt)
-            )
-            {
-                untilSpawn = $"{FormatCountdown(timeUntilSpawn, module.T("panel.common.ready"))} ({FormatLocalTime(nextSpawnAt)})";
-            }
-
-            var lastPop = module.Runtime.HasSeenCriticalEncounter(definition.Id) && module.Runtime.TryGetCriticalEncounterLastPop(definition.Id, out var lastPopAt)
-                ? FormatLocalTime(lastPopAt)
-                : "-";
-
-            ImGui.TableNextRow();
-
-            ImGui.TableNextColumn();
-            DrawNavigateButton(teleporterModule, data.StartPosition ?? Vector3.Zero, criticalEncounterName, $"tracker_ce_{definition.Id}", data.Aethernet, data.PathPositions);
-            ImGui.SameLine();
-            ImGui.TextUnformatted(criticalEncounterName);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(spawnedBy);
-
-            ImGui.TableNextColumn();
-            DrawStateText(state.ToString(), GetCriticalEncounterStateColor(state));
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(progress);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(untilStart);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(untilSpawn);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted(lastPop);
-
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{definition.RespawnMinutes}m");
-        }
-
-        ImGui.EndTable();
+    private static float ComputeTableChildHeight(int rowCount, ImGuiStylePtr style)
+    {
+        var rowHeight = ImGui.GetTextLineHeight() + style.CellPadding.Y * 2f + 1f;
+        var headerHeight = ImGui.GetFontSize() + style.FramePadding.Y * 2f + style.CellPadding.Y * 2f;
+        var scrollbarHeight = style.ScrollbarSize;
+        return headerHeight + (rowCount + 1) * rowHeight + scrollbarHeight + 5f;
     }
 
     private static string FormatPosition(Vector3 position)
@@ -445,33 +560,6 @@ public class TrackerPanel
         }
 
         return $"{value.Minutes:D2}:{value.Seconds:D2}";
-    }
-
-    private static void DrawStateText(string text, Vector4 color)
-    {
-        ImGui.PushStyleColor(ImGuiCol.Text, color);
-        ImGui.TextUnformatted(text);
-        ImGui.PopStyleColor();
-    }
-
-    private static Vector4 GetFateStateColor(FateState state)
-    {
-        return state switch
-        {
-            FateState.Preparing => RegisteringStateColor,
-            FateState.Running => ActiveStateColor,
-            _ => InactiveStateColor,
-        };
-    }
-
-    private static Vector4 GetCriticalEncounterStateColor(DynamicEventState state)
-    {
-        return state switch
-        {
-            DynamicEventState.Register or DynamicEventState.Warmup => RegisteringStateColor,
-            DynamicEventState.Battle => ActiveStateColor,
-            _ => InactiveStateColor,
-        };
     }
 
     private static void DrawNavigateButton(
