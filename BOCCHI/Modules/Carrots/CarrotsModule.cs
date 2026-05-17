@@ -29,7 +29,7 @@ public class CarrotsModule(Plugin plugin, Config config) : Module(plugin, config
 
     private readonly CarrotsTracker tracker = new();
 
-    private CarrotHunt hunter = null!;
+    public CarrotHunt Hunter { get; private set; } = null!;
 
     public List<Carrot> carrots
     {
@@ -42,13 +42,13 @@ public class CarrotsModule(Plugin plugin, Config config) : Module(plugin, config
 
     public override void PostInitialize()
     {
-        hunter = new CarrotHunt(this);
+        Hunter = new CarrotHunt(this);
     }
 
     public override void Update(UpdateContext context)
     {
         tracker.Tick(context.Framework);
-        hunter.Update();
+        Hunter.Update();
     }
 
     public override void Render(RenderContext context)
@@ -58,13 +58,6 @@ public class CarrotsModule(Plugin plugin, Config config) : Module(plugin, config
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-
-        if (Config.ShouldEnableCarrotHunt)
-        {
-            hunter.Draw(this);
-        }
-
-        return true;
+        return panel.Draw(this);
     }
 }

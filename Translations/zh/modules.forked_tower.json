@@ -1,8 +1,14 @@
 {
   "modules": {
     "forked_tower": {
+      "panel": {
+        "title": "两歧塔"
+      },
       "config": {
         "title": "两歧塔设置",
+        "ignore_draw_range": {
+          "label": "Ignore draw range (debug)"
+        },
         "draw_potential_trap_positions": {
           "label": "显示隐藏陷阱位置",
           "tooltip": "启用范围内陷阱生成位置的显示功能"

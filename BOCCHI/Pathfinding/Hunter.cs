@@ -174,6 +174,46 @@ public abstract class Hunter
         }
     }
 
+    public void DrawCompactToggle(string idSuffix)
+    {
+        if (ImGui.SmallButton($"{(running ? I18N.T("generic.label.stop") : I18N.T("generic.label.start"))}##hunt_{idSuffix}"))
+        {
+            ToggleRunning();
+        }
+
+        if (stopwatch.Elapsed > TimeSpan.Zero && running)
+        {
+            ImGui.SameLine();
+            ImGui.TextUnformatted($"{stopwatch.Elapsed:mm\\:ss}");
+        }
+
+        if (running && Steps.Count > 0)
+        {
+            ImGui.SameLine();
+            ImGui.TextUnformatted($"{stepIndex}/{Steps.Count}");
+        }
+    }
+
+    private void ToggleRunning()
+    {
+        running = !running;
+        if (running == false)
+        {
+            stopwatch.Stop();
+            running = false;
+            stepIndex = 0;
+            Steps.Clear();
+            vnav.Stop();
+            Plugin.Chain.Abort();
+            StepProcessor.Abort();
+            pathfinder = null;
+        }
+        else
+        {
+            stopwatch.Restart();
+        }
+    }
+
     public void Draw(Module<Plugin, Config> module)
     {
         OcelotUi.Title($"{module.T("panel.hunt.title")}:");

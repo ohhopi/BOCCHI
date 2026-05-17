@@ -1,6 +1,9 @@
 {
   "modules": {
     "mob_farmer": {
+      "panel": {
+        "title": "刷怪"
+      },
       "config": {
         "title": "刷怪设置",
         "mobs": {

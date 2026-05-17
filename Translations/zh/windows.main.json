@@ -5,7 +5,15 @@
       "buttons": {
         "toggle_config": "设置窗口",
         "emergency_stop": "紧急停止",
-        "toggle_illegal_mode": "切换非法模式状态"
+        "toggle_illegal_mode": "切换非法模式状态",
+        "toggle_sections": "Show/hide sections",
+        "toggle_tracker": "Toggle tracker window"
+      },
+      "sections": {
+        "title": "Section visibility",
+        "empty": "No togglable sections",
+        "show_all": "Show all",
+        "hide_all": "Hide all"
       }
     }
   }

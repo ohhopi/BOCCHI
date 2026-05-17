@@ -33,7 +33,7 @@ public class TreasureModule(Plugin _plugin, Config config) : Module(_plugin, con
 
     public readonly TreasureTracker Tracker = new(config);
 
-    private TreasureHunt hunter = null!;
+    public TreasureHunt Hunter { get; private set; } = null!;
 
     public List<Treasure> Treasures
     {
@@ -46,13 +46,13 @@ public class TreasureModule(Plugin _plugin, Config config) : Module(_plugin, con
 
     public override void PostInitialize()
     {
-        hunter = new TreasureHunt(this);
+        Hunter = new TreasureHunt(this);
     }
 
     public override void Update(UpdateContext context)
     {
         Tracker.Tick(Plugin);
-        hunter.Update();
+        Hunter.Update();
     }
 
     public override void OnChatMessage(XivChatType type, int timestamp, SeString sender, SeString message, bool isHandled)
@@ -67,14 +67,7 @@ public class TreasureModule(Plugin _plugin, Config config) : Module(_plugin, con
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-
-        if (Config.ShouldEnableTreasureHunt)
-        {
-            hunter.Draw(this);
-        }
-
-        return true;
+        return panel.Draw(this);
     }
 
     public override void Dispose()

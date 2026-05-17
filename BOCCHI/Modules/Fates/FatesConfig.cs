@@ -11,6 +11,10 @@ public class FatesConfig : ModuleConfig
     public bool Enabled { get; set; } = true;
 
     [Checkbox]
+    [Label("generic.label.show_in_main_window")]
+    public bool ShowInMainWindow { get; set; } = true;
+
+    [Checkbox]
     [Label("modules.fates.config.show_potion_timers.label")]
     public bool ShowPotionTimersSection { get; set; } = true;
 

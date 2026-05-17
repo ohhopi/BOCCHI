@@ -1,5 +1,5 @@
+using BOCCHI.Ui;
 using Dalamud.Bindings.ImGui;
-using Ocelot.Ui;
 
 namespace BOCCHI.Modules.StateManager;
 
@@ -7,13 +7,19 @@ public class Panel
 {
     public bool Draw(StateManagerModule module)
     {
-        if (!module.Config.ShowDebug)
+        if (!module.Config.ShowInMainWindow || !module.Config.ShowDebug)
         {
             return false;
         }
 
-        OcelotUi.Title($"{module.T("panel.title")}:");
-        OcelotUi.Indent(() => ImGui.TextUnformatted($"{module.T("panel.state.label")}: {module.GetStateText()}"));
+        PanelHeader.Section("state_manager", $"{module.T("panel.title")}:", () =>
+        {
+            module.Config.ShowInMainWindow = false;
+            module.PluginConfig.Save();
+        });
+
+        ImGui.SameLine();
+        ImGui.TextUnformatted($"{module.GetStateText()}  •  Instance {module.GetInstanceKey() ?? "?"}");
 
         return true;
     }

@@ -1,6 +1,9 @@
 {
   "modules": {
     "mob_farmer": {
+      "panel": {
+        "title": "モブファーミング"
+      },
       "config": {
         "apply_battle_bell": {
           "label": "たたかいのベルを使用",

@@ -1,3 +1,4 @@
+using BOCCHI.Ui;
 using Ocelot.Ui;
 
 namespace BOCCHI.Modules.Fates;
@@ -12,7 +13,17 @@ public class Panel
 
     public bool Draw(FatesModule module)
     {
-        OcelotUi.Title($"{module.T("panel.title")}:");
+        if (!module.Config.ShowInMainWindow)
+        {
+            return false;
+        }
+
+        PanelHeader.Section("fates", $"{module.T("panel.title")}:", () =>
+        {
+            module.Config.ShowInMainWindow = false;
+            module.PluginConfig.Save();
+        });
+
         OcelotUi.Indent(() =>
         {
             if (module.Config.ShowFateListSection)

@@ -5,7 +5,15 @@
       "buttons": {
         "toggle_config": "設定ウィンドウ 開く/閉じる",
         "emergency_stop": "緊急停止",
-        "toggle_illegal_mode": "不正モード 有効/無効"
+        "toggle_illegal_mode": "不正モード 有効/無効",
+        "toggle_sections": "Show/hide sections",
+        "toggle_tracker": "Toggle tracker window"
+      },
+      "sections": {
+        "title": "Section visibility",
+        "empty": "No togglable sections",
+        "show_all": "Show all",
+        "hide_all": "Hide all"
       }
     }
   }

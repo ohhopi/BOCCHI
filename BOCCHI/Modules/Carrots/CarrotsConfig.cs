@@ -10,6 +10,10 @@ public class CarrotsConfig : ModuleConfig
     public bool Enabled { get; set; } = true;
 
     [Checkbox]
+    [Label("generic.label.show_in_main_window")]
+    public bool ShowInMainWindow { get; set; } = true;
+
+    [Checkbox]
     [DependsOn(nameof(Enabled))]
     public bool DrawLineToCarrots { get; set; } = true;
 

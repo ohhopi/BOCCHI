@@ -14,6 +14,10 @@ public class AutomatorConfig : ModuleConfig
     [Tooltip("enabled")]
     public bool Enabled { get; set; } = false;
 
+    [Checkbox]
+    [Label("generic.label.show_in_main_window")]
+    public bool ShowInMainWindow { get; set; } = true;
+
     [Enum(typeof(AiType), nameof(AiTypeProvider))]
     public AiType AiProvider { get; set; } = AiType.VBM;
 

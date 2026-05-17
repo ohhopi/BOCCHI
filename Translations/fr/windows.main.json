@@ -4,9 +4,17 @@
       "buttons": {
         "emergency_stop": null,
         "toggle_config": null,
-        "toggle_illegal_mode": null
+        "toggle_illegal_mode": null,
+        "toggle_sections": "Show/hide sections",
+        "toggle_tracker": "Toggle tracker window"
       },
-      "title": "BOCCHI"
+      "title": "BOCCHI",
+      "sections": {
+        "title": "Section visibility",
+        "empty": "No togglable sections",
+        "show_all": "Show all",
+        "hide_all": "Hide all"
+      }
     }
   }
 }

@@ -1,27 +1,35 @@
+using BOCCHI.Ui;
 using Dalamud.Interface;
 using ECommons.ImGuiMethods;
 using Dalamud.Bindings.ImGui;
-using Ocelot.Ui;
 
 namespace BOCCHI.Modules.Exp;
 
 public class Panel
 {
-    public void Draw(ExpModule module)
+    public bool Draw(ExpModule module)
     {
-        OcelotUi.Title($"{module.T("panel.title")}:");
-        OcelotUi.Indent(() =>
+        if (!module.Config.ShowInMainWindow)
         {
-            if (ImGuiEx.IconButton(FontAwesomeIcon.Redo, $"Reset##Exp"))
-            {
-                module.tracker.Reset();
-            }
+            return false;
+        }
 
-            ImGui.SameLine();
-            ImGui.TextUnformatted(module.T("panel.exp.label"));
-
-            ImGui.SameLine();
-            ImGui.TextUnformatted(module.tracker.GetExpPerHour().ToString("F2"));
+        PanelHeader.Section("exp", $"{module.T("panel.title")}:", () =>
+        {
+            module.Config.ShowInMainWindow = false;
+            module.PluginConfig.Save();
         });
+
+        ImGui.SameLine();
+
+        if (ImGuiEx.IconButton(FontAwesomeIcon.Redo, "Reset##Exp"))
+        {
+            module.tracker.Reset();
+        }
+
+        ImGui.SameLine();
+        ImGui.TextUnformatted($"{module.T("panel.exp.label")} {module.tracker.GetExpPerHour():F2}");
+
+        return true;
     }
 }

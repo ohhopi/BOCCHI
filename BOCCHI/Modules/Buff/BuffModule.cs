@@ -32,8 +32,7 @@ public class BuffModule(Plugin plugin, Config config) : Module(plugin, config)
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-        return true;
+        return panel.Draw(this);
     }
 
     public bool ShouldRefreshBuffs()

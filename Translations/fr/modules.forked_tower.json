@@ -1,7 +1,13 @@
 {
   "modules": {
     "forked_tower": {
+      "panel": {
+        "title": "Forked Tower"
+      },
       "config": {
+        "ignore_draw_range": {
+          "label": "Ignore draw range (debug)"
+        },
         "big_trap_draw_color": {
           "label": null,
           "tooltip": null

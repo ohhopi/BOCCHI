@@ -153,6 +153,10 @@
           "label": "Anticipation Aléa potions (minutes)",
           "tooltip": "Combien de minutes avant une apparition prédite commencer à se positionner."
         },
+        "skip_return_with_cache_buff": {
+          "label": "Hold position while Cache Me If You Can is active",
+          "tooltip": "After a pot fate, if you got a pot drop (Cache Me If You Can buff is active), don't /return and don't pick up other fates / critical encounters so you stay near the buried treasure cache. Pot fates remain prioritized."
+        },
         "title": "Configuration du mode Illégal",
         "toggle_ai_provider": {
           "label": "Activer/Désactiver le plugin d'IA",

@@ -106,6 +106,10 @@
           "label": "Potion Fate Lead Time (minutes)",
           "tooltip": "How many minutes before a predicted potion fate spawn to start pre-positioning."
         },
+        "skip_return_with_cache_buff": {
+          "label": "Hold position while Cache Me If You Can is active",
+          "tooltip": "After a pot fate, if you got a pot drop (Cache Me If You Can buff is active), don't /return and don't pick up other fates / critical encounters so you stay near the buried treasure cache. Pot fates remain prioritized."
+        },
         "do_rough_waters": {
           "label": "FATE: 涌潮海魔————纳木",
           "tooltip": "选择是否参加FATE “涌潮海魔————纳木”"

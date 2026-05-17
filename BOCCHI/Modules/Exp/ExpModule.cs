@@ -25,8 +25,7 @@ public class ExpModule(Plugin plugin, Config config) : Module(plugin, config)
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-        return true;
+        return panel.Draw(this);
     }
 
     public override void OnChatMessage(XivChatType type, int timestamp, SeString sender, SeString message, bool isHandled)

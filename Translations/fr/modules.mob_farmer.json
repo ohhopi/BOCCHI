@@ -1,6 +1,9 @@
 {
   "modules": {
     "mob_farmer": {
+      "panel": {
+        "title": "Mob Farmer"
+      },
       "config": {
         "apply_battle_bell": {
           "label": null,

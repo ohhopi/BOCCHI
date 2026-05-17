@@ -37,7 +37,6 @@ public class CurrencyModule(Plugin plugin, Config config) : Module(plugin, confi
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-        return true;
+        return panel.Draw(this);
     }
 }

@@ -1,7 +1,9 @@
-﻿using System.Numerics;
+using System.Numerics;
 using BOCCHI.Data;
 using BOCCHI.Modules.Automator;
+using BOCCHI.Ui;
 using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Bindings.ImGui;
 using Ocelot;
@@ -12,9 +14,48 @@ namespace BOCCHI.Windows;
 [OcelotMainWindow]
 public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(primaryPlugin, config)
 {
+    private const string HiddenSectionsPopupId = "##BOCCHI_HiddenSections";
+
+    private bool requestOpenHiddenSections;
+
     public override void PostInitialize()
     {
         base.PostInitialize();
+
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Click = (m) =>
+            {
+                if (m != ImGuiMouseButton.Left)
+                {
+                    return;
+                }
+
+                requestOpenHiddenSections = true;
+            },
+            Icon = FontAwesomeIcon.Eye,
+            IconOffset = new Vector2(2, 2),
+            ShowTooltip = () => ImGui.SetTooltip(I18N.T("windows.main.buttons.toggle_sections")),
+        });
+
+        TitleBarButtons.Add(new TitleBarButton
+        {
+            Click = (m) =>
+            {
+                if (m != ImGuiMouseButton.Left)
+                {
+                    return;
+                }
+
+                if (Plugin.Windows.TryGetWindow<TrackerWindow>(out var tracker) && tracker != null)
+                {
+                    tracker.Toggle();
+                }
+            },
+            Icon = FontAwesomeIcon.History,
+            IconOffset = new Vector2(2, 2),
+            ShowTooltip = () => ImGui.SetTooltip(I18N.T("windows.main.buttons.toggle_tracker")),
+        });
 
         TitleBarButtons.Add(new TitleBarButton
         {
@@ -57,6 +98,68 @@ public class MainWindow(Plugin primaryPlugin, Config config) : OcelotMainWindow(
             return;
         }
 
-        Plugin.Modules.RenderMainUi(context);
+        if (requestOpenHiddenSections)
+        {
+            ImGui.OpenPopup(HiddenSectionsPopupId);
+            requestOpenHiddenSections = false;
+        }
+
+        DrawSectionsPopup();
+
+        using (ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(4, 2)))
+        using (ImRaii.PushStyle(ImGuiStyleVar.FramePadding, new Vector2(3, 1)))
+        using (ImRaii.PushStyle(ImGuiStyleVar.CellPadding, new Vector2(3, 1)))
+        {
+            Plugin.Modules.RenderMainUi(context);
+        }
+    }
+
+    private void DrawSectionsPopup()
+    {
+        if (!ImGui.BeginPopup(HiddenSectionsPopupId))
+        {
+            return;
+        }
+
+        var sections = MainWindowSections.Collect((Plugin)Plugin);
+
+        ImGui.TextDisabled(I18N.T("windows.main.sections.title"));
+        ImGui.Separator();
+
+        if (sections.Count == 0)
+        {
+            ImGui.TextDisabled(I18N.T("windows.main.sections.empty"));
+        }
+        else
+        {
+            foreach (var entry in sections)
+            {
+                var v = entry.Get();
+                if (ImGui.Checkbox($"{entry.DisplayName}##sec_{entry.Module.GetType().Name}", ref v))
+                {
+                    entry.Set(v);
+                }
+            }
+
+            ImGui.Separator();
+            if (ImGui.Button(I18N.T("windows.main.sections.show_all")))
+            {
+                foreach (var entry in sections)
+                {
+                    entry.Set(true);
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(I18N.T("windows.main.sections.hide_all")))
+            {
+                foreach (var entry in sections)
+                {
+                    entry.Set(false);
+                }
+            }
+        }
+
+        ImGui.EndPopup();
     }
 }

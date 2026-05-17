@@ -5,7 +5,15 @@
       "buttons": {
         "toggle_config": "Toggle config window",
         "emergency_stop": "Emergency Stop",
-        "toggle_illegal_mode": "Toggle Illegal Mode"
+        "toggle_illegal_mode": "Toggle Illegal Mode",
+        "toggle_sections": "Show/hide sections",
+        "toggle_tracker": "Toggle tracker window"
+      },
+      "sections": {
+        "title": "Section visibility",
+        "empty": "No togglable sections",
+        "show_all": "Show all",
+        "hide_all": "Hide all"
       }
     }
   }

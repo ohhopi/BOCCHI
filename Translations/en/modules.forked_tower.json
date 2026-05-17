@@ -1,8 +1,14 @@
 {
   "modules": {
     "forked_tower": {
+      "panel": {
+        "title": "Forked Tower"
+      },
       "config": {
         "title": "Forked Tower Config",
+        "ignore_draw_range": {
+          "label": "Ignore draw range (debug)"
+        },
         "draw_potential_trap_positions": {
           "label": "Draw Potential Trap Positions",
           "tooltip": "Enables drawing of potential trap spawn locations within range."
