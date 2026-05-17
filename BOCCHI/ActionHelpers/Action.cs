@@ -6,6 +6,16 @@ namespace BOCCHI.ActionHelpers;
 
 public unsafe class Action(ActionType type, uint id)
 {
+    public ActionType Type
+    {
+        get => type;
+    }
+
+    public uint Id
+    {
+        get => id;
+    }
+
     public float GetRecastTime()
     {
         var recast = ActionManager.Instance()->GetRecastTime(type, id);
@@ -16,7 +26,8 @@ public unsafe class Action(ActionType type, uint id)
 
     public bool CanCast()
     {
-        return GetRecastTime() <= 0f;
+        // GetActionStatus catches shared phantom-job recast groups that GetRecastTime misses for ActionType.GeneralAction.
+        return ActionManager.Instance()->GetActionStatus(type, id) == 0;
     }
 
     public void Cast()

@@ -80,9 +80,11 @@ public class FatesPanel : Panel
 
                 if (module.TryGetModule<TeleporterModule>(out var teleporter) && teleporter!.IsReady())
                 {
-                    var start = FateLocations[data.Id];
-
-                    teleporter.teleporter.Button(data.Aethernet, start, data.InternalName, $"fate_{data.Id}", data);
+                    Vector3? start = FateLocations.TryGetValue(data.Id, out var lgbPos) ? lgbPos : data.StartPosition;
+                    if (start.HasValue)
+                    {
+                        teleporter.teleporter.Button(data.Aethernet, start.Value, data.InternalName, $"fate_{data.Id}", data);
+                    }
                 }
 
                 OcelotUi.Indent(() => EventIconRenderer.Drops(data, module.PluginConfig.EventDropConfig));

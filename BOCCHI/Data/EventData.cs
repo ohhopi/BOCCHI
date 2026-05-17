@@ -115,7 +115,7 @@ public struct EventData
                 Type = EventType.Fate,
                 InternalName = "Sworn to Soil",
                 Demiatma = Enums.Demiatma.Verdigris,
-                Aethernet = Enums.Aethernet.BaseCamp,
+                Aethernet = Enums.Aethernet.Stonemarsh,
                 StartPosition = new Vector3(-589.10f, 96.50f, 333.00f),
                 PathPositions =
                 [
