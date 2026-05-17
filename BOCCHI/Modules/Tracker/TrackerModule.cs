@@ -1,3 +1,4 @@
+using BOCCHI.Modules.StateManager;
 using Ocelot.Modules;
 
 namespace BOCCHI.Modules.Tracker;
@@ -31,7 +32,9 @@ public class TrackerModule : Module
 
     public TrackerModule(Plugin plugin, Config config) : base(plugin, config)
     {
-        Runtime = new TrackerRuntime(config);
+        Runtime = new TrackerRuntime(
+            config,
+            () => plugin.Modules.TryGetModule<StateManagerModule>(out var states) && states != null ? states.GetInstanceKey() : null);
     }
 
     public override void Update(UpdateContext context)

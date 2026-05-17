@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BOCCHI.Data;
 using BOCCHI.Enums;
+using BOCCHI.Modules.StateManager;
 using Dalamud.Game.ClientState.Fates;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -13,7 +14,7 @@ using LuminaTreasure = Lumina.Excel.Sheets.Treasure;
 
 namespace BOCCHI.Modules.Tracker;
 
-public class TrackerRuntime(Config pluginConfig)
+public class TrackerRuntime(Config pluginConfig, Func<string?> instanceKeyProvider)
 {
     private const float ObjectDespawnConfirmDistance = 120f;
 
@@ -286,21 +287,50 @@ public class TrackerRuntime(Config pluginConfig)
 
     private void EnsureSnapshotLoaded()
     {
-        if (snapshotLoaded)
+        var currentKey = instanceKeyProvider();
+
+        if (snapshotLoaded && snapshot.InstanceKey == currentKey)
         {
             return;
         }
 
-        snapshot = pluginConfig.TrackerSnapshot ?? new TrackerInstanceSnapshot();
+        var loaded = pluginConfig.TrackerSnapshot ?? new TrackerInstanceSnapshot();
+        var nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var keyMismatch = loaded.InstanceKey == null || currentKey == null || loaded.InstanceKey != currentKey;
+        var ttlExpired = loaded.UpdatedAtUnix == 0 || nowUnix - loaded.UpdatedAtUnix > StateManagerModule.PersistedStateTtlSeconds;
+
+        if (keyMismatch || ttlExpired)
+        {
+            foreach (var timer in loaded.FateTimers.Values)
+            {
+                timer.LastSpawnAtUnix = 0;
+                timer.LastPopAtUnix = 0;
+            }
+
+            loaded.CriticalEncounterTimers.Clear();
+            loaded.InstanceKey = currentKey;
+            loaded.UpdatedAtUnix = 0;
+        }
+
+        snapshot = loaded;
         if (pluginConfig.TrackerSnapshot == null)
         {
             pluginConfig.TrackerSnapshot = snapshot;
         }
+
         snapshotLoaded = true;
     }
 
     private void SaveSnapshot()
     {
+        var currentKey = instanceKeyProvider();
+        if (currentKey == null)
+        {
+            return;
+        }
+
+        snapshot.InstanceKey = currentKey;
+        snapshot.UpdatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         pluginConfig.TrackerSnapshot = snapshot;
         pluginConfig.Save();
     }
