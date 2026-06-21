@@ -6,6 +6,10 @@
         "show_debug": {
           "label": "状態を表示",
           "tooltip": "メインUIに現在の状態を表示します。"
+        },
+        "debug_restore_last_instance": {
+          "label": "Always restore last instance on reload (debug)",
+          "tooltip": "When enabled, restore the last captured Occult Crescent instance key on plugin load even if the current zone doesn't match. Useful for testing persisted timers without re-entering an instance."
         }
       },
       "panel": {

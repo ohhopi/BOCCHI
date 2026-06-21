@@ -100,6 +100,33 @@ public class StateManagerModule : Module
         {
             Svc.Log.Error($"[StateManager] zone init hook install failed: {ex.Message}");
         }
+
+        TryRestorePersistedInstance();
+    }
+
+    private void TryRestorePersistedInstance()
+    {
+        var serverId = Config.PersistedInstanceServerId;
+        if (serverId == 0)
+        {
+            return;
+        }
+
+        var updatedAt = Config.PersistedInstanceUpdatedAtUnix;
+        if (updatedAt == 0 || DateTimeOffset.UtcNow.ToUnixTimeSeconds() - updatedAt > PersistedStateTtlSeconds)
+        {
+            return;
+        }
+
+        var territoryId = Config.PersistedInstanceTerritoryId;
+        if (!Config.DebugRestoreLastInstance && Svc.ClientState.TerritoryType != territoryId)
+        {
+            return;
+        }
+
+        LastZoneServerId = serverId;
+        LastZoneInstance = Config.PersistedInstanceInstance;
+        LastZoneTerritoryId = territoryId;
     }
 
     public override void Dispose()
@@ -115,10 +142,16 @@ public class StateManagerModule : Module
             LastZoneServerId = packet->ServerId;
             LastZoneInstance = packet->Instance;
             LastZoneTerritoryId = packet->TerritoryTypeId;
+
+            Config.PersistedInstanceTerritoryId = LastZoneTerritoryId;
+            Config.PersistedInstanceServerId = LastZoneServerId;
+            Config.PersistedInstanceInstance = LastZoneInstance;
+            Config.PersistedInstanceUpdatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            PluginConfig.Save();
         }
         catch (Exception ex)
         {
-            Svc.Log.Error($"[StateManager] zone init capture failed: {ex.Message}");
+            Svc.Log.Debug($"[StateManager] zone init capture failed: {ex.Message}");
         }
 
         zoneInitHook!.Original(entityId, packet, a3);
