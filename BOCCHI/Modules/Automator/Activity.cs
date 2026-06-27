@@ -83,7 +83,8 @@ public abstract class Activity
             var activityShard = GetAethernetData();
 
             var isFate = data.Type == EventType.Fate;
-            var navType = SmartNavigation.Decide(Player.Position, GetPosition(), activityShard);
+            var skipReturn = module.Config.ShouldSkipReturnWithCacheBuff && Player.Status.Has(PlayerStatus.CacheMeIfYouCan);
+            var navType = SmartNavigation.Decide(Player.Position, GetPosition(), activityShard, excludeReturnOptions: skipReturn);
 
             module.Debug("Selected navigation type: " + navType);
 
@@ -94,14 +95,14 @@ public abstract class Activity
             {
                 case NavigationType.Walk:
                     chain
-                        .Then(new PathfindingChain(vnav, GetPosition(), data))
+                        .Then(GetPathfindingChainFactory())
                         .ConditionalThen(_ => ShouldMountToPathfindTo(GetPosition()), ChainHelper.MountChain());
                     break;
 
                 case NavigationType.ReturnWalk:
                     chain
                         .Then(ChainHelper.ReturnChain())
-                        .Then(new PathfindingChain(vnav, GetPosition(), data))
+                        .Then(GetPathfindingChainFactory())
                         .ConditionalThen(_ => ShouldMountToPathfindTo(GetPosition()), ChainHelper.MountChain());
                     break;
 
@@ -111,7 +112,7 @@ public abstract class Activity
                         .Then(ChainHelper.TeleportChain(activityShard.Aethernet))
                         .Debug("Waiting for lifestream to not be 'busy'")
                         .Then(new TaskManagerTask(() => !lifestream.IsBusy(), new TaskManagerConfiguration { TimeLimitMS = 30000 }))
-                        .Then(new PathfindingChain(vnav, GetPosition(), data))
+                        .Then(GetPathfindingChainFactory())
                         .ConditionalThen(_ => ShouldMountToPathfindTo(GetPosition()), ChainHelper.MountChain());
                     break;
 
@@ -121,7 +122,7 @@ public abstract class Activity
                         .Then(ChainHelper.TeleportChain(activityShard.Aethernet))
                         .Debug("Waiting for lifestream to not be 'busy'")
                         .Then(new TaskManagerTask(() => !lifestream.IsBusy(), new TaskManagerConfiguration { TimeLimitMS = 30000 }))
-                        .Then(new PathfindingChain(vnav, GetPosition(), data))
+                        .Then(GetPathfindingChainFactory())
                         .ConditionalThen(_ => ShouldMountToPathfindTo(GetPosition()), ChainHelper.MountChain());
                     break;
             }
@@ -190,6 +191,13 @@ public abstract class Activity
         }
 
         return Vector3.Distance(Player.Position, destination) > 20f;
+    }
+
+    private ChainFactory GetPathfindingChainFactory()
+    {
+        return data.PathPositions is { Length: > 0 } points
+            ? new PathfindingRouteChain(vnav, points)
+            : new PathfindingChain(vnav, GetPosition(), data);
     }
 
     protected abstract float GetRadius();

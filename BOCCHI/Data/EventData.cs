@@ -22,6 +22,8 @@ public struct EventData
 
     public Vector3? StartPosition;
 
+    public Vector3[]? PathPositions;
+
     public float? Radius;
 
     public readonly static Dictionary<uint, EventData> Fates = new()
@@ -113,7 +115,14 @@ public struct EventData
                 Type = EventType.Fate,
                 InternalName = "Sworn to Soil",
                 Demiatma = Enums.Demiatma.Verdigris,
+                Aethernet = Enums.Aethernet.Stonemarsh,
                 StartPosition = new Vector3(-589.10f, 96.50f, 333.00f),
+                PathPositions =
+                [
+                    new Vector3(-537.5f, 96.5f, 318.5f),
+                    new Vector3(-597.6f, 96.5f, 288.4f),
+                    new Vector3(-589.1f, 96.5f, 333.0f),
+                ],
             }
         },
         {
@@ -195,6 +204,7 @@ public struct EventData
                 InternalName = "Scourge of the Mind",
                 Demiatma = Enums.Demiatma.Azurite,
                 Aethernet = Enums.Aethernet.Eldergrowth,
+                StartPosition = new Vector3(298.6f, 0.0f, 725.1f),
             }
         },
         {
@@ -208,6 +218,7 @@ public struct EventData
                 Soulshard = SoulShard.Ranger,
                 Note = MonsterNote.BlackChocobos,
                 Aethernet = Enums.Aethernet.Eldergrowth,
+                StartPosition = new Vector3(453.9f, 0.0f, 358.7f),
             }
         },
         {
@@ -221,6 +232,7 @@ public struct EventData
                 Soulshard = SoulShard.Berserker,
                 Note = MonsterNote.CrescentBerserker,
                 Aethernet = Enums.Aethernet.Eldergrowth,
+                StartPosition = new Vector3(624.1f, 0.0f, 805.4f),
             }
         },
         {
@@ -232,6 +244,7 @@ public struct EventData
                 InternalName = "Crawling Death",
                 Demiatma = Enums.Demiatma.Azurite,
                 Aethernet = Enums.Aethernet.Eldergrowth,
+                StartPosition = new Vector3(684.2f, 0.0f, 539.4f),
             }
         },
         {
@@ -244,6 +257,7 @@ public struct EventData
                 Demiatma = Enums.Demiatma.Verdigris,
                 Note = MonsterNote.CloisterDemon,
                 Aethernet = Enums.Aethernet.Stonemarsh,
+                StartPosition = new Vector3(-347.2f, 0.0f, 805.4f),
             }
         },
         {
@@ -255,6 +269,7 @@ public struct EventData
                 InternalName = "Trial by Claw",
                 Demiatma = Enums.Demiatma.Malachite,
                 Aethernet = Enums.Aethernet.CrystallizedCaverns,
+                StartPosition = new Vector3(-422.3f, 0.0f, 67.5f),
             }
         },
         {
@@ -267,6 +282,7 @@ public struct EventData
                 Demiatma = Enums.Demiatma.Malachite,
                 Note = MonsterNote.MythicIdol,
                 Aethernet = Enums.Aethernet.Stonemarsh,
+                StartPosition = new Vector3(-797.8f, 0.0f, 248.2f),
             }
         },
         {
@@ -278,6 +294,7 @@ public struct EventData
                 InternalName = "Company of Stone",
                 Demiatma = Enums.Demiatma.CaputMortuum,
                 Aethernet = Enums.Aethernet.BaseCamp,
+                StartPosition = new Vector3(679.2f, 0.0f, -268.8f),
             }
         },
         {
@@ -290,6 +307,7 @@ public struct EventData
                 Demiatma = Enums.Demiatma.Realgar,
                 Note = MonsterNote.NymianPotaladus,
                 Aethernet = Enums.Aethernet.TheWanderersHaven,
+                StartPosition = new Vector3(-116.9f, 0.0f, -851.0f),
             }
         },
         {
@@ -302,6 +320,7 @@ public struct EventData
                 Demiatma = Enums.Demiatma.CaputMortuum,
                 Soulshard = SoulShard.Oracle,
                 Aethernet = Enums.Aethernet.Eldergrowth,
+                StartPosition = new Vector3(629.1f, 0.0f, -73.0f),
             }
         },
         {
@@ -313,6 +332,7 @@ public struct EventData
                 InternalName = "With Extreme Prejudice",
                 Demiatma = Enums.Demiatma.Realgar,
                 Aethernet = Enums.Aethernet.TheWanderersHaven,
+                StartPosition = new Vector3(-347.2f, 0.0f, -615.1f),
             }
         },
         {
@@ -324,6 +344,7 @@ public struct EventData
                 InternalName = "Noise Complaint",
                 Demiatma = Enums.Demiatma.Orpiment,
                 Aethernet = Enums.Aethernet.BaseCamp,
+                StartPosition = new Vector3(453.9f, 0.0f, -369.1f),
             }
         },
         {
@@ -336,6 +357,7 @@ public struct EventData
                 Demiatma = Enums.Demiatma.Realgar,
                 Note = MonsterNote.TradeTortoise,
                 Aethernet = Enums.Aethernet.TheWanderersHaven,
+                StartPosition = new Vector3(73.3f, 0.0f, -549.8f),
             }
         },
         {
@@ -347,6 +369,7 @@ public struct EventData
                 InternalName = "Eternal Watch",
                 Demiatma = Enums.Demiatma.CaputMortuum,
                 Aethernet = Enums.Aethernet.Eldergrowth,
+                StartPosition = new Vector3(869.4f, 0.0f, 173.0f),
             }
         },
         {
@@ -358,6 +381,7 @@ public struct EventData
                 InternalName = "Flame of Dusk",
                 Demiatma = Enums.Demiatma.Malachite,
                 Aethernet = Enums.Aethernet.CrystallizedCaverns,
+                StartPosition = new Vector3(-567.5f, 0.0f, -163.3f),
             }
         },
     };

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Ocelot.Config.Attributes;
 using Ocelot.Modules;
@@ -12,6 +13,10 @@ public class AutomatorConfig : ModuleConfig
     [Label("generic.label.enabled")]
     [Tooltip("enabled")]
     public bool Enabled { get; set; } = false;
+
+    [Checkbox]
+    [Label("generic.label.show_in_main_window")]
+    public bool ShowInMainWindow { get; set; } = true;
 
     [Enum(typeof(AiType), nameof(AiTypeProvider))]
     public AiType AiProvider { get; set; } = AiType.VBM;
@@ -231,6 +236,43 @@ public class AutomatorConfig : ModuleConfig
     public bool ShouldDoFates
     {
         get => IsPropertyEnabled(nameof(DoFates));
+    }
+
+    [Checkbox]
+    [DependsOn(nameof(DoFates))]
+    public bool PrioritizePotionFates { get; set; } = true;
+
+    public bool ShouldPrioritizePotionFates
+    {
+        get => IsPropertyEnabled(nameof(PrioritizePotionFates));
+    }
+
+    [IntRange(0, 60)]
+    [DependsOn(nameof(PrioritizePotionFates))]
+    [Indent]
+    public int PotionFateLeadTimeMinutes { get; set; } = 5;
+
+    public int EffectivePotionFateLeadTimeMinutes
+    {
+        get => Math.Clamp(PotionFateLeadTimeMinutes, 0, 60);
+    }
+
+    [IntRange(0, 30)]
+    [DependsOn(nameof(PrioritizePotionFates))]
+    [Indent]
+    public int PotionFateSpawnGraceMinutes { get; set; } = 3;
+
+    public int EffectivePotionFateSpawnGraceMinutes
+    {
+        get => Math.Clamp(PotionFateSpawnGraceMinutes, 0, 30);
+    }
+
+    [Checkbox]
+    public bool SkipReturnWithCacheBuff { get; set; } = true;
+
+    public bool ShouldSkipReturnWithCacheBuff
+    {
+        get => IsPropertyEnabled(nameof(SkipReturnWithCacheBuff));
     }
 
     [Checkbox]

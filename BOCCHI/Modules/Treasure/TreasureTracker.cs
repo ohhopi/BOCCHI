@@ -23,13 +23,52 @@ public class TreasureTracker : IDisposable
 
     public int SilverChests { get; private set; } = 0;
 
-    private readonly TimeSpan ParseWideTextCooldown = TimeSpan.FromSeconds(5);
+    private string LastSeenText = string.Empty;
 
-    private DateTime LastParseWideText = DateTime.MinValue;
+    // Cached at construction; null if the current client's LogMessage 10965 doesn't yield
+    // both expected named groups (e.g. unsupported locale or sheet schema drift). When null,
+    // Treasure Sight count seeding is fully disabled — chest open/close tracking still works.
+    private readonly string? CachedPattern;
 
-    public TreasureTracker()
+    public bool IsTreasureSightSupported => CachedPattern != null;
+
+    private readonly TreasureConfig treasureConfig;
+
+    private readonly Config pluginConfig;
+
+    public TreasureTracker(Config pluginConfig)
     {
-        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        this.pluginConfig = pluginConfig;
+        treasureConfig = pluginConfig.TreasureConfig;
+
+        CountInitialised = treasureConfig.TreasureSightCountInitialised;
+        BronzeChests = Math.Clamp(treasureConfig.TreasureSightBronzeChests, 0, 30);
+        SilverChests = Math.Clamp(treasureConfig.TreasureSightSilverChests, 0, 8);
+
+        var pattern = TryBuildPattern();
+        if (pattern != null)
+        {
+            CachedPattern = pattern;
+            Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        }
+    }
+
+    private static string? TryBuildPattern()
+    {
+        try
+        {
+            var pattern = LogMessageHelper.GetLogMessagePattern(10965, "silver", "bronze");
+            if (pattern.Contains("(?<silver>") && pattern.Contains("(?<bronze>"))
+            {
+                return pattern;
+            }
+        }
+        catch
+        {
+            // fall through
+        }
+
+        return null;
     }
 
     public void Tick(Plugin plugin)
@@ -67,19 +106,29 @@ public class TreasureTracker : IDisposable
 
         Treasures = Treasures.OrderBy(t => Player.DistanceTo(t.GetPosition())).ToList();
 
+        var hasCountChanges = false;
         foreach (var treasure in Treasures)
         {
             if (treasure.CheckOpened())
             {
                 if (treasure.GetTreasureType() == TreasureType.Bronze)
                 {
-                    BronzeChests = Math.Max(0, BronzeChests - 1);
+                    var next = Math.Max(0, BronzeChests - 1);
+                    hasCountChanges |= next != BronzeChests;
+                    BronzeChests = next;
                 }
                 else if (treasure.GetTreasureType() == TreasureType.Silver)
                 {
-                    SilverChests = Math.Max(0, SilverChests - 1);
+                    var next = Math.Max(0, SilverChests - 1);
+                    hasCountChanges |= next != SilverChests;
+                    SilverChests = next;
                 }
             }
+        }
+
+        if (hasCountChanges)
+        {
+            PersistCounts();
         }
     }
 
@@ -91,35 +140,101 @@ public class TreasureTracker : IDisposable
         }
 
         var addon = (AtkUnitBase*)args.Addon.Address;
-        if (!addon->IsVisible)
+        if (addon == null || !addon->IsVisible)
         {
             return;
         }
 
-        var timeSinceLast = DateTime.Now - LastParseWideText;
-        if (timeSinceLast < ParseWideTextCooldown)
+        var node = addon->GetNodeById(3);
+        if (node == null)
         {
             return;
         }
 
-        LastParseWideText = DateTime.Now;
+        var textNode = node->GetAsAtkTextNode();
+        if (textNode == null)
+        {
+            return;
+        }
 
-        var pattern = LogMessageHelper.GetLogMessagePattern(10965);
-        var text = addon->GetNodeById(3)->GetAsAtkTextNode()->NodeText.ToString();
-        var match = Regex.Match(text, pattern);
+        var text = textNode->NodeText.ToString();
+        if (string.IsNullOrEmpty(text) || text == LastSeenText)
+        {
+            return;
+        }
 
+        LastSeenText = text;
+        TryParseTreasureSightCounts(text);
+    }
+
+    public bool TryParseTreasureSightCounts(string text)
+    {
+        if (CachedPattern == null || !ZoneData.IsInOccultCrescent() || string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        var match = Regex.Match(text, CachedPattern);
         if (!match.Success)
         {
-            return;
+            return false;
         }
 
-        SilverChests = int.Parse(match.Groups[1].Value);
-        BronzeChests = int.Parse(match.Groups[2].Value);
+        if (!int.TryParse(match.Groups["silver"].Value, out var silver))
+        {
+            return false;
+        }
+
+        if (!int.TryParse(match.Groups["bronze"].Value, out var bronze))
+        {
+            return false;
+        }
+
+        SetCounts(silver, bronze);
+        return true;
+    }
+
+    private void SetCounts(int silver, int bronze)
+    {
+        SilverChests = Math.Clamp(silver, 0, 8);
+        BronzeChests = Math.Clamp(bronze, 0, 30);
         CountInitialised = true;
+        PersistCounts();
+    }
+
+    private void PersistCounts()
+    {
+        var hasChanges = false;
+
+        if (treasureConfig.TreasureSightCountInitialised != CountInitialised)
+        {
+            treasureConfig.TreasureSightCountInitialised = CountInitialised;
+            hasChanges = true;
+        }
+
+        if (treasureConfig.TreasureSightBronzeChests != BronzeChests)
+        {
+            treasureConfig.TreasureSightBronzeChests = BronzeChests;
+            hasChanges = true;
+        }
+
+        if (treasureConfig.TreasureSightSilverChests != SilverChests)
+        {
+            treasureConfig.TreasureSightSilverChests = SilverChests;
+            hasChanges = true;
+        }
+
+        if (hasChanges)
+        {
+            pluginConfig.Save();
+        }
     }
 
     public void Dispose()
     {
-        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        if (CachedPattern != null)
+        {
+            Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostDraw, "_WideText", OnWideTextPostDraw);
+        }
     }
 }

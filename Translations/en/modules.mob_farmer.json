@@ -1,6 +1,9 @@
 {
   "modules": {
     "mob_farmer": {
+      "panel": {
+        "title": "Mob Farmer"
+      },
       "config": {
         "title": "Mob Farmer Config",
         "mobs": {

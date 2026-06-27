@@ -6,6 +6,10 @@
           "label": "Afficher l'état",
           "tooltip": "Affiche l'état actuel dans l'interface utilisateur principale."
         },
+        "debug_restore_last_instance": {
+          "label": "Always restore last instance on reload (debug)",
+          "tooltip": "When enabled, restore the last captured Occult Crescent instance key on plugin load even if the current zone doesn't match. Useful for testing persisted timers without re-entering an instance."
+        },
         "title": "Configuration du Gestionnaire d'État"
       },
       "panel": {

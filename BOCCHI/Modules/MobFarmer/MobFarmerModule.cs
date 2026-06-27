@@ -42,8 +42,7 @@ public class MobFarmerModule : Module
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-        return true;
+        return panel.Draw(this);
     }
 
     public override void Dispose()

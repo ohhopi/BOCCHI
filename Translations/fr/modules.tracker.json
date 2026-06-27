@@ -1,0 +1,111 @@
+{
+  "modules": {
+    "tracker": {
+      "config": {
+        "title": "Configuration du Tracker",
+        "object_stale_seconds": {
+          "label": "Délai d'obsolescence (secondes)",
+          "tooltip": "Délai en secondes avant qu'un objet absent (alors que le joueur est à proximité) soit retiré de la liste active."
+        },
+        "show_forked_tower_card": {
+          "label": "Show Forked Tower card"
+        },
+        "show_pot_fate_card": {
+          "label": "Show Pot Fate card"
+        },
+        "show_encounter_history": {
+          "label": "Show Encounter History"
+        },
+        "show_fate_history": {
+          "label": "Show Fate History"
+        },
+        "show_freelancer_counts": {
+          "label": "Show Freelancer chest counts"
+        },
+        "show_active_chests": {
+          "label": "Show Active Chests"
+        },
+        "show_active_carrots": {
+          "label": "Show Active Carrots"
+        },
+        "show_spawn_prediction_column": {
+          "label": "Show Spawn Prediction column"
+        }
+      },
+      "window": {
+        "title": "Tracker",
+        "disabled": "Le Tracker est désactivé."
+      },
+      "panel": {
+        "title": "Tracker",
+        "common": {
+          "unknown": "Inconnu",
+          "inactive": "Inactif",
+          "ready": "Prêt",
+          "starting": "Démarrage",
+          "alive": "Alive",
+          "location": "Position",
+          "distance": "Distance",
+          "last_seen": "Dernière vue",
+          "navigate": "Naviguer"
+        },
+        "forked_tower": {
+          "title": "The Forked Tower: Blood",
+          "last_seen": "Last seen",
+          "previous_respawns": "Previous respawn times",
+          "none_recorded": "None recorded",
+          "spawn_prediction": "Spawn Prediction",
+          "next_spawn": "Next spawn"
+        },
+        "pot_fate": {
+          "title": "Pot Fate",
+          "fate": "FATE",
+          "persistent_label": "Persistent Pots (north)",
+          "pleading_label": "Pleading Pots (south)",
+          "spawns_in": "Spawns in"
+        },
+        "freelancer": {
+          "title": "Compteur de coffres",
+          "status": "Statut",
+          "bronze": "Bronze",
+          "silver": "Argent",
+          "total": "Total"
+        },
+        "chests": {
+          "title": "Coffres actifs",
+          "none": "Aucun coffre actif.",
+          "columns": {
+            "type": "Type"
+          },
+          "types": {
+            "bronze": "Coffre de bronze",
+            "silver": "Coffre d'argent",
+            "unknown": "Coffre"
+          }
+        },
+        "carrots": {
+          "title": "Carottes actives",
+          "none": "Aucune carotte active.",
+          "label": "Carotte"
+        },
+        "fate_history": {
+          "title": "Fate History",
+          "columns": {
+            "fate": "Aléa",
+            "last_seen": "Dernière vue"
+          }
+        },
+        "encounter_history": {
+          "title": "Encounter History",
+          "columns": {
+            "encounter": "Confrontation",
+            "trigger": "Trigger",
+            "pop_timer": "Pop Timer",
+            "last_seen": "Dernière vue",
+            "spawn_prediction": "Next Spawn"
+          }
+        }
+      }
+    }
+  }
+}

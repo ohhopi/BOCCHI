@@ -145,6 +145,22 @@
           "label": "Prioriser l'ennemi le plus central",
           "tooltip": "Essaye de cibler l'ennemi au centre du groupe."
         },
+        "prioritize_potion_fates": {
+          "label": "Prioriser les Aléas de potions",
+          "tooltip": "Quand un Aléa Persistent/Pleading Pots est actif ou imminent, le prioriser sur le reste."
+        },
+        "potion_fate_lead_time_minutes": {
+          "label": "Anticipation Aléa potions (minutes)",
+          "tooltip": "Combien de minutes avant une apparition prédite commencer à se positionner."
+        },
+        "potion_fate_spawn_grace_minutes": {
+          "label": "Délai de grâce Aléa potions (minutes)",
+          "tooltip": "Une fois le compte à rebours d'un Aléa de potions prédit expiré, combien de minutes rester sur place avant de revenir, au cas où l'Aléa apparaîtrait en retard."
+        },
+        "skip_return_with_cache_buff": {
+          "label": "Maintenir la position pendant que Cache Me If You Can est actif",
+          "tooltip": "Après un Aléa de pot, si vous obtenez un drop de pot (buff Cache Me If You Can actif), ne pas utiliser /return et ne pas prendre d'autres Aléas / confrontations critiques afin de rester près du trésor enfoui. Les Aléas de pots restent prioritaires."
+        },
         "title": "Configuration du mode Illégal",
         "toggle_ai_provider": {
           "label": "Activer/Désactiver le plugin d'IA",
@@ -158,7 +174,16 @@
         },
         "activity_state": {
           "label": "État",
-          "none": "En attente"
+          "none": "En attente",
+          "prepositioning": "Pré-positionnement Aléa potions"
+        },
+        "potion_status": {
+          "label": "État potions",
+          "lock": "Pré-position",
+          "lock_active": "Active",
+          "lock_inactive": "Inactive",
+          "target": "Cible",
+          "none": "Aucune"
         },
         "title": "Mode Illégal",
         "lens": {

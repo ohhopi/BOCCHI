@@ -1,29 +1,43 @@
 using System.Linq;
+using BOCCHI.Ui;
 using Dalamud.Bindings.ImGui;
 using Ocelot;
-using Ocelot.Ui;
 
 namespace BOCCHI.Modules.MobFarmer;
 
 public class Panel
 {
-    public void Draw(MobFarmerModule module)
+    public bool Draw(MobFarmerModule module)
     {
-        OcelotUi.Title("Mob Farmer:");
-        OcelotUi.Indent(() =>
+        if (!module.Config.ShowInMainWindow)
         {
-            if (ImGui.Button(module.Farmer.Running ? I18N.T("generic.label.stop") : I18N.T("generic.label.start")))
-            {
-                module.Farmer.Toggle(module);
-            }
+            return false;
+        }
 
-            if (module.Farmer.Running)
-            {
-                OcelotUi.LabelledValue("Phase", module.Farmer.StateMachine.State);
-            }
-
-            OcelotUi.LabelledValue("Not Engaged", module.Scanner.NotInCombat.Count());
-            OcelotUi.LabelledValue("Engaged", module.Scanner.InCombat.Count());
+        PanelHeader.Section("mob_farmer", "Mob Farmer:", () =>
+        {
+            module.Config.ShowInMainWindow = false;
+            module.PluginConfig.Save();
         });
+
+        ImGui.SameLine();
+        if (ImGui.SmallButton(module.Farmer.Running ? I18N.T("generic.label.stop") : I18N.T("generic.label.start")))
+        {
+            module.Farmer.Toggle(module);
+        }
+
+        ImGui.SameLine();
+        var notEngaged = module.Scanner.NotInCombat.Count();
+        var engaged = module.Scanner.InCombat.Count();
+        if (module.Farmer.Running)
+        {
+            ImGui.TextUnformatted($"{module.Farmer.StateMachine.State}  •  {engaged} engaged / {notEngaged} idle");
+        }
+        else
+        {
+            ImGui.TextUnformatted($"{engaged} engaged / {notEngaged} idle");
+        }
+
+        return true;
     }
 }

@@ -55,15 +55,24 @@ public class ReturnChain(TeleporterModule module, ReturnChainConfig config) : Re
     {
         var vnav = module.GetIPCSubscriber<VNavmesh>();
         var buffs = module.GetModule<BuffModule>();
+        var chain = Chain.Create();
+
+        // .Position dereferences below run at chain-construction time, so null cases must short-circuit before BreakIf.
+        if (!buffs.ShouldRefreshBuffs() || !vnav.IsReady())
+        {
+            return chain;
+        }
 
         var closestKnowledgeCrystal = ZoneData.GetNearbyKnowledgeCrystal(60f).FirstOrDefault();
+        if (closestKnowledgeCrystal == null)
+        {
+            return chain;
+        }
 
-        var chain = Chain.Create();
-        chain.BreakIf(() => !buffs.ShouldRefreshBuffs() || !vnav.IsReady() || closestKnowledgeCrystal == null);
         chain.Then(_ => Actions.TryUnmount());
 
-        chain.PathfindAndMoveTo(vnav, closestKnowledgeCrystal!.Position);
-        chain.WaitUntilNear(vnav, closestKnowledgeCrystal!.Position, AethernetData.DISTANCE);
+        chain.PathfindAndMoveTo(vnav, closestKnowledgeCrystal.Position);
+        chain.WaitUntilNear(vnav, closestKnowledgeCrystal.Position, AethernetData.DISTANCE);
         chain.Then(_ => vnav.Stop());
 
         chain.Then(new AllBuffsChain(buffs));

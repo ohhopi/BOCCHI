@@ -1,4 +1,5 @@
 using BOCCHI.Data;
+using BOCCHI.Ui;
 using Dalamud.Bindings.ImGui;
 using Ocelot.Ui;
 
@@ -6,21 +7,26 @@ namespace BOCCHI.Modules.ForkedTower;
 
 public class Panel
 {
-    public void Draw(ForkedTowerModule module)
+    public bool Draw(ForkedTowerModule module)
     {
-        if (!ZoneData.IsInForkedTower())
+        if (!module.Config.ShowInMainWindow || !ZoneData.IsInForkedTower())
         {
-            return;
+            return false;
         }
 
-        OcelotUi.Title("Forked Tower:");
-        OcelotUi.Indent(() =>
+        PanelHeader.Section("forked_tower", "Forked Tower:", () =>
         {
-            var state = OcelotUi.LabelledValue("Tower ID", module.TowerRun.Hash);
-            if (state == UiState.Hovered)
-            {
-                ImGui.SetTooltip("This is unique to you.");
-            }
+            module.Config.ShowInMainWindow = false;
+            module.PluginConfig.Save();
         });
+
+        ImGui.SameLine();
+        ImGui.TextUnformatted($"ID {module.TowerRun.Hash}");
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip("This is unique to you.");
+        }
+
+        return true;
     }
 }

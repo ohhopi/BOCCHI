@@ -95,8 +95,7 @@ public class ForkedTowerModule(Plugin plugin, Config config) : Module(plugin, co
 
     public override bool RenderMainUi(RenderContext context)
     {
-        panel.Draw(this);
-        return true;
+        return panel.Draw(this);
     }
 
     private IEnumerable<TrapDatum> GetTrapsToRender()

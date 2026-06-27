@@ -5,7 +5,17 @@
       "buttons": {
         "toggle_config": "Toggle config window",
         "emergency_stop": "Emergency Stop",
-        "toggle_illegal_mode": "Toggle Illegal Mode"
+        "toggle_illegal_mode": "Toggle Illegal Mode",
+        "toggle_sections": "Show/hide sections",
+        "toggle_tracker": "Toggle tracker window",
+        "overlay_lock": "Lock overlay cards",
+        "overlay_unlock": "Unlock overlay cards"
+      },
+      "sections": {
+        "title": "Section visibility",
+        "empty": "No togglable sections",
+        "show_all": "Show all",
+        "hide_all": "Hide all"
       }
     }
   }

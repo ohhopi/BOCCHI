@@ -1,0 +1,46 @@
+{
+  "modules": {
+    "overlay": {
+      "config": {
+        "title": "Overlay Config",
+        "locked": {
+          "label": "Lock cards",
+          "tooltip": "When locked, cards cannot be moved or resized."
+        },
+        "transparent": {
+          "label": "Transparent background",
+          "tooltip": "Remove the card background for a true HUD look."
+        },
+        "show_potions": {
+          "label": "Show Potions card"
+        },
+        "show_next_encounter": {
+          "label": "Show Next Encounter card"
+        },
+        "show_currency": {
+          "label": "Show Currency card"
+        },
+        "show_treasure": {
+          "label": "Show Treasure card"
+        },
+        "show_carrots": {
+          "label": "Show Carrots card"
+        },
+        "show_state_activity": {
+          "label": "Show State/Activity card"
+        },
+        "show_buff": {
+          "label": "Show Buff card"
+        }
+      },
+      "context": {
+        "lock": "Lock overlay",
+        "unlock": "Unlock overlay",
+        "hide_card": "Hide this card"
+      },
+      "cards": {
+        "unavailable": "—"
+      }
+    }
+  }
+}

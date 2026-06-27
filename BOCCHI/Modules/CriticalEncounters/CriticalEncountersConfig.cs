@@ -9,6 +9,10 @@ public class CriticalEncountersConfig : ModuleConfig
     [Label("generic.label.enabled")]
     public bool Enabled { get; set; } = true;
 
+    [Checkbox]
+    [Label("generic.label.show_in_main_window")]
+    public bool ShowInMainWindow { get; set; } = true;
+
     [Checkbox] public bool TrackForkedTower { get; set; } = true;
 
     [Checkbox] public bool LogSpawn { get; set; } = false;

@@ -11,9 +11,11 @@ using BOCCHI.Modules.Fates;
 using BOCCHI.Modules.ForkedTower;
 using BOCCHI.Modules.MobFarmer;
 using BOCCHI.Modules.Mount;
+using BOCCHI.Modules.Overlay;
 using BOCCHI.Modules.Pathfinder;
 using BOCCHI.Modules.StateManager;
 using BOCCHI.Modules.Teleporter;
+using BOCCHI.Modules.Tracker;
 using BOCCHI.Modules.Treasure;
 using BOCCHI.Modules.WindowManager;
 using ECommons.DalamudServices;
@@ -64,6 +66,16 @@ public class Config : IOcelotConfig
     public AutomatorConfig AutomatorConfig { get; set; } = new();
 
     public DataConfig DataConfig { get; set; } = new();
+
+    public TrackerConfig TrackerConfig { get; set; } = new();
+
+    public OverlayConfig OverlayConfig { get; set; } = new();
+
+    // Persisted pot timer (no per-instance keying — single global snapshot)
+    public PotionTimerSnapshot? PotionTimers { get; set; } = null;
+
+    // Persisted tracker timers (no per-instance keying — single global snapshot)
+    public TrackerInstanceSnapshot? TrackerSnapshot { get; set; } = null;
 
 
     public void Save()

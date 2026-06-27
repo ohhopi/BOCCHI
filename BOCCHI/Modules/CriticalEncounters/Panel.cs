@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using BOCCHI.Data;
 using BOCCHI.Modules.Teleporter;
+using BOCCHI.Ui;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using Dalamud.Bindings.ImGui;
 using Ocelot.Ui;
@@ -10,18 +11,29 @@ namespace BOCCHI.Modules.CriticalEncounters;
 
 public class Panel
 {
-    public void Draw(CriticalEncountersModule module)
+    public bool Draw(CriticalEncountersModule module)
     {
-        OcelotUi.Title($"{module.T("panel.title")}:");
+        if (!module.Config.ShowInMainWindow)
+        {
+            return false;
+        }
+
+        PanelHeader.Section("critical_encounters", $"{module.T("panel.title")}:", () =>
+        {
+            module.Config.ShowInMainWindow = false;
+            module.PluginConfig.Save();
+        });
+
+        var active = module.CriticalEncounters.Values.Count(ev => ev.State != DynamicEventState.Inactive);
+        if (active <= 0)
+        {
+            ImGui.SameLine();
+            ImGui.TextUnformatted(module.T("panel.none"));
+            return true;
+        }
+
         OcelotUi.Indent(() =>
         {
-            var active = module.CriticalEncounters.Values.Count(ev => ev.State != DynamicEventState.Inactive);
-            if (active <= 0)
-            {
-                ImGui.TextUnformatted(module.T("panel.none"));
-                return;
-            }
-
             foreach (var ev in module.CriticalEncounters.Values)
             {
                 if (!ZoneData.IsInOccultCrescent())
@@ -46,67 +58,61 @@ public class Panel
                     continue;
                 }
 
-                ImGui.TextUnformatted(ev.Name.ToString());
-
-                switch (ev.State)
-                {
-                    case DynamicEventState.Register:
-                        {
-                            var start = DateTimeOffset.FromUnixTimeSeconds(ev.StartTimestamp).DateTime;
-                            var timeUntilStart = start - DateTime.UtcNow;
-                            var formattedTime = $"{timeUntilStart.Minutes:D2}:{timeUntilStart.Seconds:D2}";
-
-                            ImGui.SameLine();
-                            ImGui.TextUnformatted($"({module.T("panel.register")}: {formattedTime})");
-                            break;
-                        }
-                    case DynamicEventState.Warmup:
-                        ImGui.SameLine();
-                        ImGui.TextUnformatted($"({module.T("panel.warmup")})");
-                        break;
-                    case DynamicEventState.Battle:
-                        {
-                            ImGui.SameLine();
-                            ImGui.TextUnformatted($"({ev.Progress}%)");
-
-                            if (module.Progress.TryGetValue(ev.DynamicEventId, out var progress))
-                            {
-                                var estimate = progress.EstimateTimeToCompletion();
-                                if (estimate != null)
-                                {
-                                    ImGui.SameLine();
-                                    ImGui.TextUnformatted($"({module.T("panel.estimated")} {estimate.Value:mm\\:ss})");
-                                }
-                            }
-
-                            break;
-                        }
-                    case DynamicEventState.Inactive:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-
-                if (ev.State != DynamicEventState.Register)
-                {
-                    OcelotUi.Indent(() => EventIconRenderer.Drops(data, module.PluginConfig.EventDropConfig));
-                    continue;
-                }
-
-                if (module.TryGetModule<TeleporterModule>(out var teleporter) && teleporter!.IsReady())
-                {
-                    var start = ev.MapMarker.Position;
-
-                    teleporter.teleporter.Button(data.Aethernet, start, ev.Name.ToString(), $"ce_{ev.DynamicEventId}", data);
-                }
-
-                OcelotUi.Indent(() => EventIconRenderer.Drops(data, module.PluginConfig.EventDropConfig));
+                DrawEventRow(ev, data, module);
             }
         });
+
+        return true;
+    }
+
+    private static void DrawEventRow(DynamicEvent ev, EventData data, CriticalEncountersModule module)
+    {
+        var name = ev.Name.ToString();
+        var stateText = ev.State switch
+        {
+            DynamicEventState.Register => FormatRegister(ev, module),
+            DynamicEventState.Warmup => $"({module.T("panel.warmup")})",
+            DynamicEventState.Battle => FormatBattle(ev, module),
+            _ => "",
+        };
+
+        if (module.TryGetModule<TeleporterModule>(out var teleporter) && teleporter!.IsReady() && ev.State == DynamicEventState.Register)
+        {
+            var start = ev.MapMarker.Position;
+            teleporter.teleporter.Button(data.Aethernet, start, name, $"ce_{ev.DynamicEventId}", data);
+            ImGui.SameLine();
+        }
+
+        ImGui.TextUnformatted(string.IsNullOrEmpty(stateText) ? name : $"{name}  {stateText}");
+
+        ImGui.SameLine();
+        EventIconRenderer.Drops(data, module.PluginConfig.EventDropConfig, EventIconRenderer.CompactIconSize);
+    }
+
+    private static string FormatRegister(DynamicEvent ev, CriticalEncountersModule module)
+    {
+        var start = DateTimeOffset.FromUnixTimeSeconds(ev.StartTimestamp).DateTime;
+        var timeUntilStart = start - DateTime.UtcNow;
+        var formattedTime = $"{timeUntilStart.Minutes:D2}:{timeUntilStart.Seconds:D2}";
+        return $"({module.T("panel.register")}: {formattedTime})";
+    }
+
+    private static string FormatBattle(DynamicEvent ev, CriticalEncountersModule module)
+    {
+        var text = $"({ev.Progress}%)";
+        if (module.Progress.TryGetValue(ev.DynamicEventId, out var progress))
+        {
+            var estimate = progress.EstimateTimeToCompletion();
+            if (estimate != null)
+            {
+                text += $" ({module.T("panel.estimated")} {estimate.Value:mm\\:ss})";
+            }
+        }
+        return text;
     }
 
 
-    private void HandleTower(DynamicEvent ev, CriticalEncountersModule module)
+    private static void HandleTower(DynamicEvent ev, CriticalEncountersModule module)
     {
         if (!module.Config.TrackForkedTower || ev.State == DynamicEventState.Battle)
         {
@@ -118,24 +124,22 @@ public class Panel
         if (ev.State == DynamicEventState.Inactive)
         {
             ImGui.TextUnformatted($"{ev.Name}:");
-
             var time = module.Tracker.TowerTimer.GetTimeToForkedTowerSpawn(ev.State);
-            OcelotUi.Indent(() => { OcelotUi.LabelledValue("Forked Tower Spawn Estimate", $"{time:mm\\:ss}"); });
+            ImGui.SameLine();
+            ImGui.TextUnformatted($"{time:mm\\:ss}");
         }
         else
         {
             ImGui.TextUnformatted($"{ev.Name}:");
-
             var time = module.Tracker.TowerTimer.GetTimeRemainingToRegister(ev.State);
-            OcelotUi.Indent(() => { OcelotUi.LabelledValue("Forked Tower Register", $"{time:mm\\:ss}"); });
+            ImGui.SameLine();
+            ImGui.TextUnformatted($"{time:mm\\:ss}");
         }
 
-        OcelotUi.Indent(32, () =>
+        OcelotUi.Indent(() =>
         {
-            OcelotUi.LabelledValue("Critical Encounters completed", module.Tracker.TowerTimer.CriticalEncountersCompleted);
-            OcelotUi.LabelledValue("Fates completed", module.Tracker.TowerTimer.FatesCompleted);
+            ImGui.TextUnformatted($"CE done: {module.Tracker.TowerTimer.CriticalEncountersCompleted}  •  Fates done: {module.Tracker.TowerTimer.FatesCompleted}");
         });
-
 
         if (!TowerHelper.IsPlayerNearTower(TowerHelper.TowerType.Blood))
         {
@@ -144,16 +148,12 @@ public class Panel
 
         OcelotUi.Indent(() =>
         {
-            OcelotUi.LabelledValue("Players on Platform", TowerHelper.GetPlayersInTowerZone(TowerHelper.TowerType.Blood));
+            var inZone = TowerHelper.GetPlayersInTowerZone(TowerHelper.TowerType.Blood);
+            var nearZone = TowerHelper.GetPlayersNearTowerZone(TowerHelper.TowerType.Blood);
+            ImGui.TextUnformatted($"Platform: {inZone} on / {nearZone} near");
             if (ImGui.IsItemHovered())
             {
-                ImGui.SetTooltip("This includes your character");
-            }
-
-            OcelotUi.LabelledValue("Players near Platform", TowerHelper.GetPlayersNearTowerZone(TowerHelper.TowerType.Blood));
-            if (ImGui.IsItemHovered())
-            {
-                ImGui.SetTooltip("This includes your character");
+                ImGui.SetTooltip("Includes your character");
             }
         });
     }

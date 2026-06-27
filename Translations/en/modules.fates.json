@@ -34,12 +34,42 @@
         "alert_orpiment": {
           "label": "Alert for Orpiment Demiatma Fate",
           "tooltip": "Play a sound effect when a fate that drops the Orpiment Demiatma spawns"
+        },
+        "show_potion_timers": {
+          "label": "Show potion timers section"
+        },
+        "show_manual_timer": {
+          "label": "Show manual timer section"
+        },
+        "show_fate_list": {
+          "label": "Show fate list section"
         }
       },
       "panel": {
         "title": "Fates",
         "none": "No active fates.",
-        "estimated": "Est."
+        "estimated": "Est.",
+        "potion_timers": {
+          "label": "Potion Timers",
+          "persistent": "Persistent Pots",
+          "pleading": "Pleading Pots",
+          "source": "Source",
+          "unknown": "Unknown",
+          "source_manual": "Manual",
+          "source_observed": "Observed",
+          "source_unknown": "Unknown"
+        },
+        "manual_timer": {
+          "label": "Manual Potion Timer",
+          "input": "Minutes until next spawn",
+          "apply": "Apply",
+          "applied": "Currently applied",
+          "applied_at": "Applied at",
+          "never": "never",
+          "next_fate": "Next spawn",
+          "next_persistent": "Persistent Pots (north)",
+          "next_pleading": "Pleading Pots (south)"
+        }
       }
     }
   }

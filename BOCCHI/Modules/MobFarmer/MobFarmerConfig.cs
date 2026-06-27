@@ -11,6 +11,10 @@ public class MobFarmerConfig : ModuleConfig
     [Label("generic.label.enabled")]
     public bool Enabled { get; set; } = true;
 
+    [Checkbox]
+    [Label("generic.label.show_in_main_window")]
+    public bool ShowInMainWindow { get; set; } = true;
+
     [MultiEnum(typeof(Mob), nameof(MobProvider))]
     [Searchable]
     public List<Mob> Mobs { get; set; } = [];

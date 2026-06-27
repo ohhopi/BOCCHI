@@ -34,7 +34,9 @@ public enum PlayerStatus : uint
     PhantomMysticKnight = 4803,
     PhantomGladiator = 4804,
     PhantomDancer = 4805,
-    
+
+    // Granted on Gold rating in Persistent/Pleading Pots fates — guides the player to a buried treasure cache.
+    CacheMeIfYouCan = 1531,
 }
 
 public static class StatusListExtensions

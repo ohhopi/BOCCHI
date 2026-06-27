@@ -98,6 +98,22 @@
           "label": "参加FATE",
           "tooltip": "选择运行时是否考虑参加FATE"
         },
+        "prioritize_potion_fates": {
+          "label": "优先选择药水FATE",
+          "tooltip": "当幸福的/瑟瑟发抖的魔法罐FATE处于活动状态或即将刷新时，优先选择它而非其他内容。"
+        },
+        "potion_fate_lead_time_minutes": {
+          "label": "药水FATE提前时间（分钟）",
+          "tooltip": "在预测的药水FATE刷新前多少分钟开始预定位。"
+        },
+        "potion_fate_spawn_grace_minutes": {
+          "label": "药水FATE刷新宽限时间（分钟）",
+          "tooltip": "在预测的药水FATE倒计时结束后，返回前在原地继续等待多少分钟，以防FATE延迟刷新。"
+        },
+        "skip_return_with_cache_buff": {
+          "label": "Cache Me If You Can激活时保持位置",
+          "tooltip": "在药水FATE之后，如果你获得了药水掉落（Cache Me If You Can增益激活），不要使用/return，也不要参加其他FATE/CE，以便留在埋藏的宝藏附近。药水FATE仍然优先。"
+        },
         "do_rough_waters": {
           "label": "FATE: 涌潮海魔————纳木",
           "tooltip": "选择是否参加FATE “涌潮海魔————纳木”"
@@ -159,7 +175,16 @@
         },
         "activity_state": {
           "label": "运行状态",
-          "none": "等待运行"
+          "none": "等待运行",
+          "prepositioning": "药水FATE预定位中"
+        },
+        "potion_status": {
+          "label": "药水状态",
+          "lock": "预定位",
+          "lock_active": "激活",
+          "lock_inactive": "空闲",
+          "target": "目标",
+          "none": "无"
         },
         "lens": {
           "title": null

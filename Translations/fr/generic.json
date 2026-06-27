@@ -4,10 +4,14 @@
       "enabled": "Activé",
       "not_in_zone": null,
       "start": "Démarrer",
-      "stop": "Arrêter"
+      "stop": "Arrêter",
+      "show_in_main_window": "Afficher dans la fenêtre principale"
     },
     "tooltip": {
       "illegal_mode_compatible": "Option compatible avec le mode illégal, elle sera utilisée pendant son exécution."
+    },
+    "panel": {
+      "hide_section": "Masquer cette section"
     }
   }
 }

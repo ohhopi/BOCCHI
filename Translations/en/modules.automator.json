@@ -98,6 +98,22 @@
           "label": "Do Fates",
           "tooltip": "Should consider fates when choosing an activity"
         },
+        "prioritize_potion_fates": {
+          "label": "Prioritize Potion Fates",
+          "tooltip": "When a Persistent/Pleading Pots fate is active or about to spawn, prioritize it over other content."
+        },
+        "potion_fate_lead_time_minutes": {
+          "label": "Potion Fate Lead Time (minutes)",
+          "tooltip": "How many minutes before a predicted potion fate spawn to start pre-positioning."
+        },
+        "potion_fate_spawn_grace_minutes": {
+          "label": "Potion Fate Spawn Grace (minutes)",
+          "tooltip": "After a predicted potion fate countdown expires, how many minutes to keep holding at the spot before returning, in case the fate spawns late."
+        },
+        "skip_return_with_cache_buff": {
+          "label": "Hold position while Cache Me If You Can is active",
+          "tooltip": "After a pot fate, if you got a pot drop (Cache Me If You Can buff is active), don't /return and don't pick up other fates / critical encounters so you stay near the buried treasure cache. Pot fates remain prioritized."
+        },
         "do_rough_waters": {
           "label": "Fate: Rough Waters",
           "tooltip": "Toggle participation in the 'Rough Waters' fate."
@@ -159,7 +175,16 @@
         },
         "activity_state": {
           "label": "Activity State",
-          "none": "Waiting for Activity"
+          "none": "Waiting for Activity",
+          "prepositioning": "Pre-positioning for Potion Fate"
+        },
+        "potion_status": {
+          "label": "Potion Status",
+          "lock": "Pre-position",
+          "lock_active": "Active",
+          "lock_inactive": "Idle",
+          "target": "Target",
+          "none": "None"
         },
         "lens": {
           "title": "BOCCHI Illegal Lens"
