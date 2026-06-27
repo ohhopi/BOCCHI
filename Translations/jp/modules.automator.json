@@ -106,6 +106,10 @@
           "label": "ポーションF.A.T.E.のリードタイム（分）",
           "tooltip": "予測されるポーションF.A.T.E.の出現の何分前から事前配置を開始するか。"
         },
+        "potion_fate_spawn_grace_minutes": {
+          "label": "ポーションF.A.T.E.の出現猶予（分）",
+          "tooltip": "予測されたポーションF.A.T.E.のカウントダウンが切れた後、出現が遅れた場合に備えて、戻る前に何分その場で待機するか。"
+        },
         "skip_return_with_cache_buff": {
           "label": "「Cache Me If You Can」発動中は位置を維持",
           "tooltip": "ポーションF.A.T.E.の後にポーションがドロップした場合（「Cache Me If You Can」バフが有効）、/returnを使用せず、他のF.A.T.E./CEも拾わないことで、埋蔵宝の近くに留まります。ポーションF.A.T.E.は引き続き優先されます。"

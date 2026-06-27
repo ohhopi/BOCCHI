@@ -153,6 +153,10 @@
           "label": "Anticipation Aléa potions (minutes)",
           "tooltip": "Combien de minutes avant une apparition prédite commencer à se positionner."
         },
+        "potion_fate_spawn_grace_minutes": {
+          "label": "Délai de grâce Aléa potions (minutes)",
+          "tooltip": "Une fois le compte à rebours d'un Aléa de potions prédit expiré, combien de minutes rester sur place avant de revenir, au cas où l'Aléa apparaîtrait en retard."
+        },
         "skip_return_with_cache_buff": {
           "label": "Maintenir la position pendant que Cache Me If You Can est actif",
           "tooltip": "Après un Aléa de pot, si vous obtenez un drop de pot (buff Cache Me If You Can actif), ne pas utiliser /return et ne pas prendre d'autres Aléas / confrontations critiques afin de rester près du trésor enfoui. Les Aléas de pots restent prioritaires."

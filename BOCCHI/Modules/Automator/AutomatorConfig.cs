@@ -257,6 +257,16 @@ public class AutomatorConfig : ModuleConfig
         get => Math.Clamp(PotionFateLeadTimeMinutes, 0, 60);
     }
 
+    [IntRange(0, 30)]
+    [DependsOn(nameof(PrioritizePotionFates))]
+    [Indent]
+    public int PotionFateSpawnGraceMinutes { get; set; } = 3;
+
+    public int EffectivePotionFateSpawnGraceMinutes
+    {
+        get => Math.Clamp(PotionFateSpawnGraceMinutes, 0, 30);
+    }
+
     [Checkbox]
     public bool SkipReturnWithCacheBuff { get; set; } = true;
 

@@ -325,6 +325,8 @@ public class Automator
         }
 
         var leadTime = TimeSpan.FromMinutes(module.Config.EffectivePotionFateLeadTimeMinutes);
+        var spawnGrace = TimeSpan.FromMinutes(module.Config.EffectivePotionFateSpawnGraceMinutes);
+        var now = DateTimeOffset.UtcNow;
         TimeSpan? nearestEta = null;
 
         foreach (var fateId in PotionTimerIds.All)
@@ -332,6 +334,19 @@ public class Automator
             if (!module.Config.FatesMap.TryGetValue(fateId, out var enabled) || !enabled)
             {
                 continue;
+            }
+
+            // The predicted spawn just passed but the fate hasn't appeared yet: pot fates often spawn a
+            // little late, so keep holding at the spot for a grace window instead of walking away the
+            // instant the countdown hits zero. The raw stored spawn time stays in the past until the fate
+            // is actually observed (which rolls it forward), so it only matches during this brief window.
+            if (spawnGrace > TimeSpan.Zero
+                && fatesModule.PotionTimers.TryGetPotionSpawnAt(fateId, out var rawSpawnAt)
+                && now >= rawSpawnAt
+                && now - rawSpawnAt <= spawnGrace)
+            {
+                targetPotionFate = EventData.Fates[fateId];
+                return true;
             }
 
             if (!fatesModule.PotionTimers.TryGetPotionPrediction(fateId, out var eta, out _, out _))
